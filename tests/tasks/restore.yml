@@ -1,4 +1,21 @@
 ---
+- name: Include common variables
+  ansible.builtin.include_role:
+    name: ansible-sshd
+    tasks_from: variables.yml
+    public: true
+
+- name: Check systemd service file
+  ansible.builtin.stat:
+    path: /etc/systemd/system/{{ sshd_service }}.service
+  register: __sshd_service_stat
+
+- name: Remove the link if masked
+  ansible.builtin.file:
+    path: "{{ __sshd_service_stat.stat.path }}"
+    state: absent
+  when: __sshd_service_stat.stat.islnk | d(false)
+
 - name: Restore backed up files and remove what was not present
   ansible.builtin.shell: |
     set -eu
@@ -25,11 +42,24 @@
     - __sshd_test_backup is defined
     - __sshd_test_backup.path is defined
 
-- name: Include common variables
-  ansible.builtin.include_role:
-    name: ansible-sshd
-    tasks_from: variables.yml
-    public: true
+- name: Check socket target wants
+  ansible.builtin.stat:
+    path: /etc/systemd/system/sockets.target.wants/sshd.socket
+  register: __sshd_socket_stat
+
+- name: Check target of socket link if link
+  ansible.builtin.stat:
+    path: "{{ __sshd_socket_stat.stat.lnk_source }}"
+  register: __sshd_socket_lnk_source
+  when: __sshd_socket_stat.stat.islnk | d(false)
+
+- name: Remove if socket target does not exist
+  ansible.builtin.file:
+    path: /etc/systemd/system/sockets.target.wants/sshd.socket
+    state: absent
+  when:
+    - __sshd_socket_stat.stat.islnk | d(false)
+    - not __sshd_socket_lnk_source.stat.exists | d(true)
 
 # The restore above manipulates unit files directly on disk (raw cp/rm),
 # bypassing systemd. If the test run masked a unit (e.g. sshd.service when

@@ -61,5 +61,14 @@
               - "'ListenStream=1.2.3.4:3333' in socket.content | b64decode"
               - "'ListenStream=[::42]:3333' in socket.content | b64decode"
 
+    - name: Flush handlers and ignore errors
+      block:
+        - name: Flush handlers
+          ansible.builtin.meta: flush_handlers
+      rescue:
+        - name: Catch and ignore errors
+          ansible.builtin.debug:
+            msg: failed result {{ ansible_failed_result | d("UNDEFINED") | to_nice_json }}
+
     - name: "Restore configuration files"
       ansible.builtin.include_tasks: tasks/restore.yml
