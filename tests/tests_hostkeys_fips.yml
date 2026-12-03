@@ -21,9 +21,6 @@
           (ansible_facts['os_family'] == 'Suse' and ansible_facts['distribution_major_version'] == '16')
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: Print current configuration file
           ansible.builtin.slurp:
             src: "{{ main_sshd_config }}"
@@ -110,9 +107,6 @@
           (ansible_facts['os_family'] == 'Suse' and ansible_facts['distribution_major_version'] == '16')
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: Print current configuration file
           ansible.builtin.slurp:
             src: "{{ main_sshd_config }}"

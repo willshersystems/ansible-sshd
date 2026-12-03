@@ -24,9 +24,6 @@
         - ansible_facts['distribution'] != 'Fedora'
         - ansible_facts['distribution_major_version'] | int < 9
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: Print current configuration file
           ansible.builtin.slurp:
             src: /etc/sysconfig/sshd
