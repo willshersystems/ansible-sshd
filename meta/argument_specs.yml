@@ -385,6 +385,12 @@ argument_specs:
           Value of the OpenSSH `AcceptEnv` option. Accepts a boolean,
           a string, a number, a list, or `null`. When set, it
           overrides the same key in `sshd_config`.
+      sshd_AgentSocketPath:
+        type: raw
+        description: >
+          Value of the OpenSSH `AgentSocketPath` option. Accepts a path,
+          used for forwarded ssh-agent sockets. When set, it
+          overrides the same key in `sshd_config`.
       sshd_AllowAgentForwarding:
         type: raw
         description: >
@@ -1122,6 +1128,13 @@ argument_specs:
         description: >
           Value of the OpenSSH `VersionAddendum` option. Accepts a boolean,
           a string, a number, a list, or `null`. When set, it
+          overrides the same key in `sshd_config`.
+      sshd_WarnWeakCrypto:
+        type: raw
+        description: >
+          Value of the OpenSSH `WarnWeakCrypto` option. Accepts a boolean,
+          a string (`yes`, `no`, `no-pq-kex`) and controls the amount of warnings
+          regarding weak cryptography being printed. When set, it
           overrides the same key in `sshd_config`.
       sshd_X11DisplayOffset:
         type: raw
