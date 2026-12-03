@@ -43,9 +43,6 @@
     - name: Verify the options are correctly set
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: Get status BADFLAG
           ansible.builtin.stat:
             path: "{{ __badflag_file }}"

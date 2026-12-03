@@ -38,6 +38,11 @@
       Banner: /etc/issue
       Ciphers: aes256-ctr
     sshd_LogLevel: DEBUG1  # noqa var-naming
+    # This play (task list) does not end with restore.yml, so the handlers flushed at
+    # the end of the play would otherwise see the role defaults. Note that the restore.yml
+    # below runs in separate play (tasks list).
+    sshd_allow_restart: false
+    sshd_allow_reload: false
   tasks:
     - name: Run ansible-sshd role
       ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
@@ -55,6 +60,11 @@
       Banner: /etc/issue2
       Ciphers: aes128-ctr
     sshd_MaxStartups: 100  # noqa var-naming
+    # This play (task list) does not end with restore.yml, so the handlers flushed at
+    # the end of the play would otherwise see the role defaults. Note that the restore.yml
+    # below runs in separate play (tasks list).
+    sshd_allow_restart: false
+    sshd_allow_reload: false
   tasks:
     - name: Run ansible-sshd role
       ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
@@ -72,6 +82,11 @@
       HostKey:
         - /tmp/ssh_host_ecdsa_key
     sshd_PasswordAuthentication: false  # noqa var-naming
+    # This play (task list) does not end with restore.yml, so the handlers flushed at
+    # the end of the play would otherwise see the role defaults. Note that the restore.yml
+    # below runs in separate play (tasks list).
+    sshd_allow_restart: false
+    sshd_allow_reload: false
   tasks:
     - name: Run ansible-sshd role
       ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
@@ -93,9 +108,6 @@
     - name: Verify the options are correctly set
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: Print current configuration file
           ansible.builtin.slurp:
             src: /etc/ssh/sshd_config_custom

@@ -40,9 +40,6 @@
     - name: Verify the config options are correctly set
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: Stat the parent directory
           ansible.builtin.stat:
             path: /etc/ssh2

@@ -52,9 +52,6 @@
     - name: Verify the options are correctly set
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: Print current configuration file
           ansible.builtin.slurp:
             src: /etc/ssh/sshd_config

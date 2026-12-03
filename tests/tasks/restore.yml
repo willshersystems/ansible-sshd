@@ -25,11 +25,24 @@
     - __sshd_test_backup is defined
     - __sshd_test_backup.path is defined
 
+# Every include_role of the role appends a new copy of its handlers to the
+# play, and the handler that runs when they are flushed is the last copy
+# loaded - this one. The role parameters below are therefore what the
+# sshd_reload/sshd_restart handlers see when they are flushed at the end of
+# the play, after this file has re-included the role. Skip the reload/restart
+# by default - the vast majority of the tests only check the generated
+# files. A test that does need the service or socket to be reloaded/restarted
+# by the handlers flushed at the end of the play can pass
+# __sshd_test_allow_restart: true and/or __sshd_test_allow_reload: true when
+# including this file.
 - name: Include common variables
   ansible.builtin.include_role:
     name: ansible-sshd
     tasks_from: variables.yml
     public: true
+  vars:
+    sshd_allow_restart: "{{ __sshd_test_allow_restart | default(false) }}"
+    sshd_allow_reload: "{{ __sshd_test_allow_reload | default(false) }}"
 
 # The restore above manipulates unit files directly on disk (raw cp/rm),
 # bypassing systemd. If the test run masked a unit (e.g. sshd.service when
@@ -57,3 +70,4 @@
     - ansible_facts['virtualization_type'] | default(None) not in __sshd_skip_virt_env
     - ansible_connection != 'chroot'
     - ansible_facts['os_family'] != 'AIX'
+    - __sshd_test_allow_reload | default(false)
