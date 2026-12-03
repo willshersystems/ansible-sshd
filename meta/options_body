@@ -9,6 +9,7 @@ ListenAddress
 Protocol
 HostKey
 AcceptEnv
+AgentSocketPath
 AllowAgentForwarding
 AllowGroups space
 AllowStreamLocalForwarding
@@ -132,6 +133,7 @@ UsePAM
 UsePAMCheckLocks
 UsePrivilegeSeparation
 VersionAddendum
+WarnWeakCrypto
 X11DisplayOffset
 X11MaxDisplays
 X11Forwarding

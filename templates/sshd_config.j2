@@ -163,6 +163,7 @@ Match {{ match["Condition"] }}
 {{ body_option("Protocol",sshd_Protocol) -}}
 {{ body_option("HostKey",sshd_HostKey) -}}
 {{ body_option("AcceptEnv",sshd_AcceptEnv) -}}
+{{ body_option("AgentSocketPath",sshd_AgentSocketPath) -}}
 {{ body_option("AllowAgentForwarding",sshd_AllowAgentForwarding) -}}
 {{ body_option("AllowGroups",sshd_AllowGroups,seps=[" "]) -}}
 {{ body_option("AllowStreamLocalForwarding",sshd_AllowStreamLocalForwarding) -}}
@@ -286,6 +287,7 @@ Match {{ match["Condition"] }}
 {{ body_option("UsePAMCheckLocks",sshd_UsePAMCheckLocks) -}}
 {{ body_option("UsePrivilegeSeparation",sshd_UsePrivilegeSeparation) -}}
 {{ body_option("VersionAddendum",sshd_VersionAddendum) -}}
+{{ body_option("WarnWeakCrypto",sshd_WarnWeakCrypto) -}}
 {{ body_option("X11DisplayOffset",sshd_X11DisplayOffset) -}}
 {{ body_option("X11MaxDisplays",sshd_X11MaxDisplays) -}}
 {{ body_option("X11Forwarding",sshd_X11Forwarding) -}}

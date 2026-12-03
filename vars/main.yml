@@ -137,6 +137,7 @@ __sshd_option_vars:
   - sshd_Protocol
   - sshd_HostKey
   - sshd_AcceptEnv
+  - sshd_AgentSocketPath
   - sshd_AllowAgentForwarding
   - sshd_AllowGroups
   - sshd_AllowStreamLocalForwarding
@@ -260,6 +261,7 @@ __sshd_option_vars:
   - sshd_UsePAMCheckLocks
   - sshd_UsePrivilegeSeparation
   - sshd_VersionAddendum
+  - sshd_WarnWeakCrypto
   - sshd_X11DisplayOffset
   - sshd_X11MaxDisplays
   - sshd_X11Forwarding
