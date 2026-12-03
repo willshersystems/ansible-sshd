@@ -13,12 +13,24 @@
 
     - name: Configure config1
       ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      # This play (task list) does not end with restore.yml, so the handlers flushed at
+      # the end of the play would otherwise see the role defaults. Note that the restore.yml
+      # below runs in separate play (tasks list).
+      vars:
+        sshd_allow_restart: false
+        sshd_allow_reload: false
 
 - name: Test duplicates - default config
   hosts: all
   tasks:
     - name: Configure default config
       ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      # This play (task list) does not end with restore.yml, so the handlers flushed at
+      # the end of the play would otherwise see the role defaults. Note that the restore.yml
+      # below runs in separate play (tasks list).
+      vars:
+        sshd_allow_restart: false
+        sshd_allow_reload: false
 
 - name: Test duplicates - setup config2
   hosts: all
@@ -27,8 +39,13 @@
   tasks:
     - name: Configure config2
       ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      # This play (task list) does not end with restore.yml, so the handlers flushed at
+      # the end of the play would otherwise see the role defaults. Note that the restore.yml
+      # below runs in separate play (tasks list).
       vars:
         __sr_public: true
+        sshd_allow_restart: false
+        sshd_allow_reload: false
 
     - name: Convert exported variable to fact so that it is available in next plays
       ansible.builtin.set_fact:

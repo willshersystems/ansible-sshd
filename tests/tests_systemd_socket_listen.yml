@@ -11,6 +11,8 @@
       - /etc/systemd/system/ssh.service
       - /etc/systemd/system/ssh@.service
       - /etc/systemd/system/ssh.socket
+      - /etc/systemd/system/sockets.target.wants/sshd.socket
+      - /etc/systemd/system/sockets.target.wants/ssh.socket
     __sshd_test_service_name: sshd
     __sshd_service_list: []
     __sshd_service_inst_list: []

@@ -40,9 +40,6 @@
     - name: Verify the options are correctly set
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: Print current configuration file
           ansible.builtin.slurp:
             src: "{{ main_sshd_config }}"
@@ -68,9 +65,6 @@
     - name: Verify the options are correctly set with non-standard port
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: Print current configuration file
           ansible.builtin.slurp:
             src: "{{ main_sshd_config }}"
@@ -97,9 +91,6 @@
     - name: Verify the options are correctly set with multiple ports
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: Print current configuration file
           ansible.builtin.slurp:
             src: "{{ main_sshd_config }}"

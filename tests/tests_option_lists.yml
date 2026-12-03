@@ -72,9 +72,6 @@
     - name: Verify the options are correctly set
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: List effective configuration using sshd -T
           ansible.builtin.include_tasks: tasks/get_sshd_options.yml
 
@@ -191,9 +188,6 @@
     - name: Verify the options are correctly set
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: List effective configuration using sshd -T
           ansible.builtin.include_tasks: tasks/get_sshd_options.yml
 
@@ -259,9 +253,6 @@
     - name: Verify the options are correctly set
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: List effective configuration using sshd -T for a user outside the Match block
           ansible.builtin.include_tasks: tasks/get_sshd_options.yml
           vars:
@@ -329,9 +320,6 @@
     - name: Verify that none did not end up in the methods
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: List effective configuration using sshd -T for a user outside the Match block
           ansible.builtin.include_tasks: tasks/get_sshd_options.yml
           vars:
@@ -419,9 +407,6 @@
         - name: Verify the option is correctly set
           tags: tests::verify
           block:
-            - name: Flush handlers
-              ansible.builtin.meta: flush_handlers
-
             - name: List effective configuration using sshd -T
               ansible.builtin.include_tasks: tasks/get_sshd_options.yml
 

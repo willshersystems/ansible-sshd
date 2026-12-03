@@ -36,9 +36,6 @@
           (ansible_facts['distribution'] == 'Ubuntu' and ansible_facts['distribution_major_version'] | int >= 20)
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: Print drop-in configuration file
           ansible.builtin.slurp:
             src: /etc/ssh/sshd_config.d/00-ansible_system_role.conf
@@ -119,9 +116,6 @@
     - name: Verify the options are correctly set
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: Print custom drop-in configuration file
           ansible.builtin.slurp:
             src: /etc/ssh/custom_sshd_config.d/custom-drop-in
