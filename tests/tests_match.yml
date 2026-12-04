@@ -36,9 +36,6 @@
     - name: Verify the options are correctly set
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: List effective configuration using sshd -T for xusers
           ansible.builtin.include_tasks: tasks/get_sshd_options.yml
           vars:
@@ -126,9 +123,6 @@
     - name: Verify the options are correctly set
       tags: tests::verify
       block:
-        - name: Flush handlers
-          ansible.builtin.meta: flush_handlers
-
         - name: List effective configuration using sshd -T for carol
           ansible.builtin.include_tasks: tasks/get_sshd_options.yml
           vars:

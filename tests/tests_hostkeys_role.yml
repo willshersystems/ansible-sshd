@@ -38,6 +38,10 @@
     sshd_config:
       HostKey:
         - /tmp/ssh_host_rsa_key2
+    # This play does not end with restore.yml, so the handlers flushed at
+    # the end of the play would otherwise see the role defaults.
+    sshd_allow_restart: false
+    sshd_allow_reload: false
   tasks:
     - name: Run ansible-sshd role
       ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
@@ -58,9 +62,6 @@
     - name: Verify the options are correctly set
       tags: tests::verify
       block:
-        - name: Flush metadata
-          ansible.builtin.meta: flush_handlers
-
         - name: Print current configuration file
           ansible.builtin.slurp:
             src: "{{ main_sshd_config }}"

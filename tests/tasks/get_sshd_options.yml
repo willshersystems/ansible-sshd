@@ -7,6 +7,9 @@
 # Output:
 #   Host variable named by __sshd_output_variable_name containing the
 #   registered sshd -T result, including stdout and stdout_lines.
+# Note: sshd -T only reads and parses the configuration files - it does not
+#   communicate with the running sshd service. Verification based on its
+#   output therefore does not require the service to be restarted/reloaded.
 - name: Ensure the SSH host key exists when requested
   when: __sshd_gen_hostkey | default(false) | bool
   block:
