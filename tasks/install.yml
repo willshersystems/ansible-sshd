@@ -77,7 +77,7 @@
     - name: Make sure hostkeys are available
       ansible.builtin.shell: |
         set -eu
-        if set -o | grep pipefail 2>&1 /dev/null ; then
+        if set -o | grep pipefail >/dev/null 2>&1 ; then
           set -o pipefail
         fi
         {% if sshd_sysconfig %}

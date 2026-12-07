@@ -12,7 +12,7 @@
 
 - name: Backup files
   ansible.builtin.shell: |
-    if set -o | grep pipefail 2>&1 /dev/null ; then
+    if set -o | grep pipefail >/dev/null 2>&1 ; then
       set -o pipefail
     fi
     set -eu
