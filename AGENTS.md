@@ -20,7 +20,7 @@ See [contributing.md](contributing.md) for the full contributor guide.
 - The role fingerprint string is `willshersystems:ansible-sshd`.
 - The role supports many platforms (EL 6-10, Fedora, Debian, Ubuntu, SUSE, Alpine, BSDs, AIX, and others) and old Ansible versions (`min_ansible_version: "2.9"` in `meta/main.yml`).
   Do not assume systemd, RPM, or a recent OpenSSH.
-  Put OS-specific values in `vars/<Distribution>[_<Version>].yml`, not in tasks.
+  Put OS-specific values in `vars/<Distribution>[_<Version>].yml` or `vars/<os_family>[_<major_version>].yml` (for example `RedHat_9.yml`), not in tasks.
 - CI sets `ANSIBLE_INJECT_FACT_VARS=false`.
   Read facts as `ansible_facts['name']`, never as top-level `ansible_name` variables.
 
@@ -61,8 +61,16 @@ See [contributing.md](contributing.md) for the full contributor guide.
   ```
 
   `__sshd_is_ostree` is set in `tasks/variables.yml`; do not set it again.
-- `shell:` tasks: ALWAYS use `cmd`, `changed_when`, and `set -euo pipefail` (where the shell supports it).
-  Prefer `executable: /bin/bash`, but bash may be missing on Alpine, BSD, and AIX.
+- `shell:` tasks: ALWAYS use `cmd` and `changed_when`.
+  Do NOT use `executable: /bin/bash`: bash may be missing (for example on Alpine, BSD, and AIX), so write POSIX `sh`.
+  Some shells fail on `set -o pipefail`, so enable it conditionally:
+
+  ```sh
+  if set -o | grep pipefail >/dev/null 2>&1; then
+    set -o pipefail
+  fi
+  set -eu
+  ```
 - Collections are optional features, listed in `meta/collection-requirements.yml`: `ansible.posix` (OSTree), `community.general` (zypper on SUSE), and `fedora.linux_system_roles` (the `firewall` and `selinux` roles).
   Prefer `ansible.builtin` when it works.
   If you add a collection, also update `tests/requirements*.yml` and the "Optional requirements" section of `README.md`.
