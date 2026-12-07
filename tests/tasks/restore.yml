@@ -2,7 +2,7 @@
 - name: Restore backed up files and remove what was not present
   ansible.builtin.shell: |
     set -eu
-    if set -o | grep pipefail 2>&1 /dev/null ; then
+    if set -o | grep pipefail >/dev/null 2>&1 ; then
       set -o pipefail
     fi
     if test -e {{ __sshd_test_backup.path | quote }}/{{ item | quote }} -o -L {{ __sshd_test_backup.path | quote }}/{{ item | quote }}; then

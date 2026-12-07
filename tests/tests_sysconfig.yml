@@ -35,7 +35,7 @@
         - name: Evaluate sysconfig similarly as systemd
           ansible.builtin.shell: |
             set -eu
-            if set -o | grep pipefail 2>&1 /dev/null ; then
+            if set -o | grep pipefail >/dev/null 2>&1 ; then
               set -o pipefail
             fi
             source /etc/sysconfig/sshd
@@ -47,7 +47,7 @@
         - name: Evaluate sysconfig similarly as systemd on RHEL 8
           ansible.builtin.shell: |
             set -eu
-            if set -o | grep pipefail 2>&1 /dev/null ; then
+            if set -o | grep pipefail >/dev/null 2>&1 ; then
               set -o pipefail
             fi
             source /etc/crypto-policies/back-ends/opensshserver.config
