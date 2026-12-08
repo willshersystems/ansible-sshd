@@ -71,6 +71,7 @@ See [contributing.md](contributing.md) for the full contributor guide.
   fi
   set -eu
   ```
+
 - Collections are optional features, listed in `meta/collection-requirements.yml`: `ansible.posix` (OSTree), `community.general` (zypper on SUSE), and `fedora.linux_system_roles` (the `firewall` and `selinux` roles).
   Prefer `ansible.builtin` when it works.
   If you add a collection, also update `tests/requirements*.yml` and the "Optional requirements" section of `README.md`.
