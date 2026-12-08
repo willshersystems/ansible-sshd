@@ -1,6 +1,23 @@
 Changelog
 =========
 
+[v0.36.0] - 2026-12-08
+--------------------
+
+### New Features
+
+- feat: Introcduce new configuration options from OpenSSH 10.6 (#404)
+
+### Bug Fixes
+
+- fix: Fix grep redirection when checking pipefail (#406)
+
+### Other Changes
+
+- build(deps): bump ansible/ansible-lint from 26.10.1 to 26.11.1 (#402)
+- test: do not restart/reload sshd in tests that only check files (#405)
+- ci: use latest version of tox-lsr; fix ansible-lint errors (#407)
+
 [v0.35.0] - 2026-11-23
 --------------------
 
