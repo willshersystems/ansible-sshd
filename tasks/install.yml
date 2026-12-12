@@ -83,7 +83,7 @@
         {% if sshd_sysconfig %}
           source /etc/sysconfig/sshd
         {% endif %}
-        ssh-keygen -q -t {{ item | regex_search('(rsa|dsa|ecdsa|ed25519)') }} -f {{ item | quote }} -C '' -N ''
+        ssh-keygen -q -t {{ item | regex_search('(rsa|mldsa44[-_]ed25519|ecdsa|ed25519|(?<![a-z])dsa)') | replace('_', '-') }} -f {{ item | quote }} -C '' -N ''
       args:
         creates: "{{ item }}"
       loop: "{{ __sshd_verify_hostkeys | from_json | list }}"

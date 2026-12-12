@@ -1,0 +1,78 @@
+---
+- name: Test key type detection for ML-DSA host keys
+  hosts: all
+  vars:
+    __sshd_test_backup_files:
+      - /etc/ssh/sshd_config
+      - /etc/ssh/sshd_config.d/00-ansible_system_role.conf
+      - /tmp/ssh_host_mldsa44_ed25519_key
+      - /tmp/ssh_host_mldsa44_ed25519_key.pub
+      - /tmp/ssh_host_mldsa65_key
+  tasks:
+    - name: "Backup configuration files"
+      ansible.builtin.include_tasks: tasks/backup.yml
+
+    - name: Remove host key before the test
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /tmp/ssh_host_mldsa44_ed25519_key
+        - /tmp/ssh_host_mldsa44_ed25519_key.pub
+        - /tmp/ssh_host_mldsa65_key
+        - /tmp/ssh_host_mldsa65_key.pub
+
+    - name: Check which key types OpenSSH supports
+      ansible.builtin.command: ssh -Q key
+      register: keytypes
+      changed_when: false
+
+    - name: Run the role, which fails where ML-DSA is not supported
+      block:
+        - name: Configure sshd with an ML-DSA named host key
+          ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+          vars:
+            sshd_config:
+              HostKey: /tmp/ssh_host_mldsa44_ed25519_key
+      rescue:
+        - name: Show why the role failed
+          ansible.builtin.debug:
+            var: ansible_failed_result
+
+    - name: Read the public key, if any
+      ansible.builtin.command: cat /tmp/ssh_host_mldsa44_ed25519_key.pub
+      register: pubkey
+      changed_when: false
+      failed_when: false
+
+    - name: Verify that the right key or no key was created
+      tags: tests::verify
+      ansible.builtin.assert:
+        that: >-
+          pubkey.stdout.startswith('ssh-mldsa44-ed25519 ')
+          or (pubkey.rc != 0 and 'ssh-mldsa44-ed25519' not in keytypes.stdout_lines)
+
+    - name: Run the role with an ML-DSA name it does not know
+      block:
+        - name: Configure sshd with an unknown ML-DSA named host key
+          ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+          vars:
+            sshd_config:
+              HostKey: /tmp/ssh_host_mldsa65_key
+      rescue:
+        - name: Show why the role failed
+          ansible.builtin.debug:
+            var: ansible_failed_result
+
+    - name: Check for a key with the unknown ML-DSA name
+      ansible.builtin.stat:
+        path: /tmp/ssh_host_mldsa65_key
+      register: unknown
+
+    - name: Verify that no key was created
+      tags: tests::verify
+      ansible.builtin.assert:
+        that: not unknown.stat.exists
+
+    - name: "Restore configuration files"
+      ansible.builtin.include_tasks: tasks/restore.yml
