@@ -1,0 +1,61 @@
+---
+- name: Test retiring host keys
+  hosts: all
+  vars:
+    __sshd_test_backup_files:
+      - /etc/ssh/sshd_config
+      - /etc/ssh/sshd_config.d/00-ansible_system_role.conf
+      - /tmp/ssh_host_old_key
+      - /tmp/ssh_host_old_key.pub
+      - /tmp/ssh_host_new_key
+      - /tmp/ssh_host_new_key.pub
+  tasks:
+    - name: "Backup configuration files"
+      ansible.builtin.include_tasks: tasks/backup.yml
+
+    - name: Remove test keys
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /tmp/ssh_host_old_key
+        - /tmp/ssh_host_old_key.pub
+        - /tmp/ssh_host_new_key
+        - /tmp/ssh_host_new_key.pub
+
+    - name: Create an old host key
+      ansible.builtin.command:
+        cmd: ssh-keygen -q -t ecdsa -b 256 -f /tmp/ssh_host_old_key -N ''
+        creates: /tmp/ssh_host_old_key
+
+    - name: Configure sshd - retiring
+      ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      vars:
+        sshd_explicit_host_keys:
+          - path: /tmp/ssh_host_old_key
+            state: retiring
+          - path: /tmp/ssh_host_new_key
+            type: ecdsa
+            bits: 384
+
+    - name: Read configuration - retiring
+      ansible.builtin.slurp:
+        src: "{{ main_sshd_config }}"
+      register: config
+
+    - name: Get stat of old key - retiring
+      ansible.builtin.stat:
+        path: /tmp/ssh_host_old_key
+      register: oldkey
+
+    - name: Verify - retiring
+      tags: tests::verify
+      ansible.builtin.assert:
+        that:
+          - "'HostKey /tmp/ssh_host_new_key' in config.content | b64decode"
+          - "'HostKey /tmp/ssh_host_old_key' in config.content | b64decode"
+          - ((config.content | b64decode).split('HostKey /tmp/ssh_host_old_key')[0]) is not search('ssh_host_new_key')
+          - oldkey.stat.exists
+
+    - name: "Restore configuration files"
+      ansible.builtin.include_tasks: tasks/restore.yml

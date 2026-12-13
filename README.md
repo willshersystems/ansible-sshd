@@ -448,6 +448,8 @@ sshd:
 * `bits`: required for RSA; 256, 384 or 521 for ECDSA
 * `state`:
   * `present` (default): generate if missing, and list
+  * `retiring`: list if it exists, never generate; listed before `present` keys
+    because sshd uses the first key of each type
   * `dontlist`: do not list, keep the files
 
 Existing files are never regenerated, even if they do not match `type` and
