@@ -68,6 +68,11 @@ __sshd_vendor_main_config_file: ~
 
 __sshd_drop_in_dir_mode: "0755"
 
+# Another HostKey setting wins over __sshd_explicit_host_keys
+__sshd_explicit_active: >-
+  {{ __sshd_explicit_host_keys | length > 0 and sshd_HostKey is not defined
+     and __sshd_config['HostKey'] is not defined }}
+
 # The list of hostkeys to check when there are none listed in configuration file.
 # This is usually the case when the selection is up to the OpenSSH defaults or
 # drop-in directory is used.

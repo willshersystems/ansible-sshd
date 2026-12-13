@@ -426,6 +426,33 @@ able to start on the first attempt.
 
 To disable this check, set this to empty list.
 
+#### sshd_ExplicitHostKeys
+
+A list of host keys. It is empty by default, which keeps the previous
+behaviour. Like other options, set it as `sshd_ExplicitHostKeys` or as
+`ExplicitHostKeys` in `sshd_config`:
+
+```yaml
+sshd:
+  PermitRootLogin: forced-commands-only
+  ExplicitHostKeys:
+    - {path: /etc/ssh/ssh_host_ecdsa384_key, type: ecdsa, bits: 384}
+```
+
+`sshd_ExplicitHostKeys` wins over the dictionary. Lists are not merged. If not empty, it determines the `HostKey` lines and
+`sshd_verify_hostkeys` is ignored. If `HostKey` is also set through
+`sshd_HostKey` or `sshd_config`, that setting wins.
+
+* `path`: absolute path of the private key (required)
+* `type`: `rsa`, `ecdsa` or `ed25519` (required for `present`)
+* `bits`: required for RSA; 256, 384 or 521 for ECDSA
+* `state`:
+  * `present` (default): generate if missing, and list
+  * `dontlist`: do not list, keep the files
+
+Existing files are never regenerated, even if they do not match `type` and
+`bits`. Use a new file name for a new key.
+
 #### sshd_hostkey_owner, sshd_hostkey_group, sshd_hostkey_mode
 
 Use these variables to set the ownership and permissions for the host keys from

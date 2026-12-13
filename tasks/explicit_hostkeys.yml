@@ -1,0 +1,41 @@
+---
+- name: Generate missing explicit host keys
+  ansible.builtin.command:
+    argv: >-
+      {{ ['ssh-keygen', '-q', '-t', item.type]
+         + (['-b', item.bits | string] if item.bits is defined else [])
+         + ['-f', item.path, '-C', '', '-N', ''] }}
+    creates: "{{ item.path }}"
+  environment: >-
+    {{ {'SSH_USE_STRONG_RNG': sshd_sysconfig_use_strong_rng | string}
+       if sshd_sysconfig | bool
+          and __sshd_sysconfig_supports_use_strong_rng | d(false) | bool
+          and sshd_sysconfig_use_strong_rng | d(0) | int > 0
+       else {} }}
+  notify: sshd_reload
+  loop: "{{ __sshd_explicit_host_keys }}"
+  when: item.state | d('present') == 'present'
+
+- name: Start the list of host keys
+  ansible.builtin.set_fact:
+    __sshd_explicit_listed: []
+
+- name: Append the present host keys
+  ansible.builtin.set_fact:
+    __sshd_explicit_listed: "{{ __sshd_explicit_listed + [item.path] }}"
+  loop: "{{ __sshd_explicit_host_keys }}"
+  when: item.state | d('present') == 'present'
+
+- name: Assert that there is at least one host key to list
+  ansible.builtin.assert:
+    that: __sshd_explicit_listed | length > 0
+    fail_msg: explicit_host_keys has no present key and no existing retiring key
+  when: __sshd_explicit_active | bool
+
+- name: Ensure explicit host keys have expected permissions
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: "{{ sshd_hostkey_owner }}"
+    group: "{{ sshd_hostkey_group }}"
+    mode: "{{ sshd_hostkey_mode }}"
+  loop: "{{ __sshd_explicit_listed }}"

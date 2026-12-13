@@ -200,3 +200,36 @@
   loop_control:
     label: "{{ item }}"
   when: __item_is_defined | bool
+
+- name: Assert __sshd_explicit_hostkeys is a list
+  ansible.builtin.assert:
+    that:
+      - __sshd_explicit_hostkeys is sequence
+      - __sshd_explicit_hostkeys is not string
+      - __sshd_explicit_hostkeys is not mapping
+    fail_msg: ExplicitHostKeys must be a list
+
+- name: Assert __sshd_explicit_hostkeys items are valid
+  ansible.builtin.assert:
+    that:
+      - item is mapping
+      - item.keys() | difference(['path', 'type', 'bits', 'state']) | length == 0
+      - item.path is defined and item.path is match('/')
+      - item.state | d('present') in ['present', 'dontlist']
+      - >-
+        item.state | d('present') != 'present'
+        or (item.type | d('') == 'ed25519' and item.bits is not defined)
+        or (item.type | d('') == 'rsa' and item.bits | d(0) | int > 0)
+        or (item.type | d('') == 'ecdsa' and item.bits | d(0) | int in [256, 384, 521])
+    fail_msg: >-
+      Invalid ExplicitHostKeys item {{ item }}. Allowed keys are path
+      (absolute), type, bits and state. A present key needs type ed25519
+      (without bits), rsa (with bits) or ecdsa (bits 256, 384 or 521).
+  loop: "{{ __sshd_explicit_hostkeys }}"
+
+- name: Assert __sshd_explicit_hostkeys paths are unique
+  ansible.builtin.assert:
+    that: >-
+      __sshd_explicit_hostkeys | map(attribute='path') | unique | length
+      == __sshd_explicit_hostkeys | length
+    fail_msg: ExplicitHostKeys needs unique paths

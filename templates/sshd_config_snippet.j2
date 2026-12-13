@@ -51,6 +51,8 @@ yes
 {{     render_option(key, override, seps=seps) -}}
 {%   elif __sshd_config[key] is defined %}
 {{     render_option(key, __sshd_config[key], seps=seps) -}}
+{%   elif key == 'HostKey' and __sshd_explicit_active | bool %}
+{{     render_option(key, __sshd_explicit_listed, seps=seps) -}}
 {%   elif sshd_main_config_file is not none
         and sshd_config_file | dirname == sshd_main_config_file ~ '.d' %}
 {#     Do not use the defaults from main file to avoid recursion #}

@@ -421,6 +421,25 @@
               sshd_authorizedprincipals_file_mode when it is a boolean
               instead of a string or integer
 
+        - name: Assert rejects sshd_explicit_host_keys as a string
+          block:
+            - name: Run role with sshd_explicit_host_keys as a string
+              ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+              vars:
+                sshd_config:
+                  explicit_host_keys: /etc/ssh/ssh_host_rsa_key
+          rescue:
+            - name: Mark sshd_explicit_host_keys as a string rejected
+              ansible.builtin.set_fact:
+                __invalid_input_explicit_keys_failed: true
+              when: "'explicit_host_keys must be a list' in __invalid_input_failure_messages"
+
+        - name: Assert sshd_explicit_host_keys as a string failed validation
+          ansible.builtin.assert:
+            that:
+              - __invalid_input_explicit_keys_failed | default(false)
+            fail_msg: tasks/assert_role_vars.yml should reject sshd_explicit_host_keys as a string
+
         - name: Assert rejects sshd_verify_hostkeys as an integer
           block:
             - name: Run role with sshd_verify_hostkeys as an integer

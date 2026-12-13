@@ -1,0 +1,18 @@
+---
+# explicit_host_keys is resolved like other options: sshd_explicit_host_keys
+# wins over the sshd_config / sshd dictionary. It is not written to sshd_config.
+# Only null means "no keys", any other value is passed on and validated.
+# This is done with tasks, because older Ansible turns a null result of a
+# template into an empty string.
+- name: Start with no explicit host keys
+  ansible.builtin.set_fact:
+    __sshd_explicit_host_keys: []
+
+- name: Use sshd_explicit_host_keys or the dictionary entry, null means none
+  ansible.builtin.set_fact:
+    __sshd_explicit_host_keys: >-
+      {{ sshd_explicit_host_keys
+         | default(__sshd_config['explicit_host_keys']) }}
+  when: >-
+    (sshd_explicit_host_keys
+     | default(__sshd_config['explicit_host_keys'] | default(none))) is not none

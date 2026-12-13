@@ -1,4 +1,8 @@
 ---
+- name: Resolve explicit host keys
+  ansible.builtin.include_tasks: resolve_explicit_host_keys.yml
+  when: sshd_enable|bool
+
 - name: Validate role parameters
   ansible.builtin.include_tasks: assert_role_vars.yml
   when: sshd_enable|bool
