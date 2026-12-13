@@ -215,7 +215,7 @@
       - item is mapping
       - item.keys() | difference(['path', 'type', 'bits', 'state']) | length == 0
       - item.path is defined and item.path is match('/')
-      - item.state | d('present') in ['present', 'dontlist']
+      - item.state | d('present') in ['present', 'retiring', 'dontlist']
       - >-
         item.state | d('present') != 'present'
         or (item.type | d('') == 'ed25519' and item.bits is not defined)
