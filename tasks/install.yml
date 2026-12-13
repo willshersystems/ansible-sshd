@@ -203,6 +203,18 @@
       changed_when: false
       when: sshd_test_hostkey.path is defined
 
+# Only after the new configuration has been written and validated.
+# Keys named by a winning HostKey setting are never deleted.
+- name: Delete host keys marked as absent
+  ansible.builtin.file:
+    path: "{{ item.0 }}{{ item.1 }}"
+    state: absent
+  loop: >-
+    {{ __sshd_explicit_host_keys | selectattr('state', 'defined')
+       | selectattr('state', 'equalto', 'absent') | map(attribute='path')
+       | difference([sshd_HostKey | d(__sshd_config['HostKey'] | d([]))] | flatten)
+       | product(['', '.pub']) | list }}
+
 - name: Install and start systemd service
   ansible.builtin.include_tasks: install_service.yml
 

@@ -97,8 +97,8 @@ sshd_verify_hostkeys: "auto"
 
 # Explicit list of host keys. If not empty, it determines the HostKey lines,
 # unless HostKey is set elsewhere, which then wins.
-# Items: path (required), type, bits, state (present, retiring, dontlist)
-# Set it as sshd_ExplicitHostKeys or as ExplicitHostKeys in sshd_config / sshd
+# Items: path (required), type, bits, state (present, retiring, absent, dontlist)
+# Set it as sshd_explicit_host_keys or as explicit_host_keys in sshd_config / sshd
 
 
 # Additional host key types for sshd_explicit_host_keys, see README.md

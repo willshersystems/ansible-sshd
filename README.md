@@ -450,6 +450,8 @@ sshd:
   * `present` (default): generate if missing, and list
   * `retiring`: list if it exists, never generate; listed before `present` keys
     because sshd uses the first key of each type
+  * `absent`: do not list, and delete the private and public key (unless a
+    winning `HostKey` setting names it)
   * `dontlist`: do not list, keep the files
 
 Existing files are never regenerated, even if they do not match `type` and
