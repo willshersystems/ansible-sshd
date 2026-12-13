@@ -100,7 +100,6 @@ sshd_verify_hostkeys: "auto"
 # Items: path (required), type, bits, state (present, retiring, absent, dontlist)
 # Set it as sshd_explicit_host_keys or as explicit_host_keys in sshd_config / sshd
 
-
 # Additional host key types for sshd_explicit_host_keys, see README.md
 sshd_explicit_host_key_types: {}
 
