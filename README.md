@@ -469,6 +469,8 @@ sshd:
 so give the complete list wherever you override it. `explicit_host_keys` is not
 an sshd option: the role turns it into HostKey lines.
 
+##### Items
+
 * `path`: absolute path of the private key (required), without a trailing
   slash, quotes or whitespace. The public key is `path` with `.pub` appended.
 * `state`: what to do with the key, `present` if not set.
