@@ -1,0 +1,222 @@
+---
+- name: Test explicit host keys
+  hosts: all
+  vars:
+    __sshd_test_backup_files:
+      - /etc/ssh/sshd_config
+      - /etc/ssh/sshd_config.d/00-ansible_system_role.conf
+      - /tmp/ssh_host_old_key
+      - /tmp/ssh_host_old_key.pub
+      - /tmp/ssh_host_new_key
+      - /tmp/ssh_host_new_key.pub
+      - /tmp/ssh_host_rsa_other_key
+      - /tmp/ssh_host_rsa_other_key.pub
+  tasks:
+    - name: "Backup configuration files"
+      ansible.builtin.include_tasks: tasks/backup.yml
+
+    - name: Remove test keys
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /tmp/ssh_host_old_key
+        - /tmp/ssh_host_old_key.pub
+        - /tmp/ssh_host_new_key
+        - /tmp/ssh_host_new_key.pub
+        - /tmp/ssh_host_rsa_other_key
+        - /tmp/ssh_host_rsa_other_key.pub
+
+    - name: Create an old host key
+      ansible.builtin.command:
+        cmd: ssh-keygen -q -t ecdsa -b 256 -f /tmp/ssh_host_old_key -N ''
+        creates: /tmp/ssh_host_old_key
+
+    - name: Configure sshd - dontlist
+      ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      vars:
+        sshd_explicit_host_keys:
+          - path: /tmp/ssh_host_old_key
+            state: dontlist
+          - path: /tmp/ssh_host_new_key
+            type: ecdsa
+            bits: 384
+
+    - name: Read configuration - dontlist
+      ansible.builtin.slurp:
+        src: "{{ main_sshd_config }}"
+      register: config
+
+    - name: Get stat of old key - dontlist
+      ansible.builtin.stat:
+        path: /tmp/ssh_host_old_key
+      register: oldkey
+
+    - name: Verify - dontlist
+      tags: tests::verify
+      ansible.builtin.assert:
+        that:
+          - "'HostKey /tmp/ssh_host_new_key' in config.content | b64decode"
+          - "'/tmp/ssh_host_old_key' not in config.content | b64decode"
+          - oldkey.stat.exists
+
+    - name: Configure sshd - other HostKey wins
+      ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      vars:
+        sshd_explicit_host_keys:
+          - path: /tmp/ssh_host_old_key
+            state: dontlist
+          - path: /tmp/ssh_host_new_key
+            type: ecdsa
+            bits: 384
+        sshd_config:
+          HostKey: /tmp/ssh_host_rsa_other_key
+
+    - name: Read configuration - other HostKey wins
+      ansible.builtin.slurp:
+        src: "{{ main_sshd_config }}"
+      register: config
+
+    - name: Get stat of old key - other HostKey wins
+      ansible.builtin.stat:
+        path: /tmp/ssh_host_old_key
+      register: oldkey
+
+    - name: Verify - other HostKey wins
+      tags: tests::verify
+      ansible.builtin.assert:
+        that:
+          - "'HostKey /tmp/ssh_host_rsa_other_key' in config.content | b64decode"
+          - "'/tmp/ssh_host_new_key' not in config.content | b64decode"
+
+    - name: Reject an unknown item key
+      block:
+        - name: Run the role with a typo
+          ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+          vars:
+            sshd_config:
+              explicit_host_keys:
+                - path: /tmp/ssh_host_new_key
+                  type: ed25519
+                  flavor: vanilla  # not a valid key, must be rejected
+
+        - name: Unreachable
+          ansible.builtin.fail:
+            msg: The role accepted an unknown key
+
+      rescue:
+        - name: Check the failure came from validation
+          tags: tests::verify
+          ansible.builtin.assert:
+            that: "'Invalid explicit_host_keys item' in __failure_messages"
+          vars:
+            __failure_messages: >-
+              {{ ([ansible_failed_result.msg | default('') | string]
+                  + (ansible_failed_result.results | default([])
+                     | map(attribute='msg') | map('default', '') | list))
+                 | join(' ') }}
+
+    - name: Reject an unknown item key in the role variable
+      block:
+        - name: Run the role with a typo in sshd_explicit_host_keys
+          ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+          vars:
+            sshd_explicit_host_keys:
+              - path: /tmp/ssh_host_new_key
+                type: ed25519
+                flavor: vanilla  # not a valid key, must be rejected
+
+        - name: Unreachable
+          ansible.builtin.fail:
+            msg: The role accepted an unknown key
+
+      rescue:
+        - name: Check the failure came from argument validation
+          tags: tests::verify
+          ansible.builtin.assert:
+            that: ansible_failed_result.argument_errors is defined
+
+    - name: Configure through the sshd dictionary
+      ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      vars:
+        sshd:
+          explicit_host_keys:
+            - {path: /tmp/ssh_host_new_key, type: ed25519}
+
+    - name: Read configuration set through the sshd dictionary
+      ansible.builtin.slurp:
+        src: "{{ main_sshd_config }}"
+      register: config
+
+    - name: Verify the sshd dictionary
+      tags: tests::verify
+      ansible.builtin.assert:
+        that:
+          - "'HostKey /tmp/ssh_host_new_key' in config.content | b64decode"
+          - "'/tmp/ssh_host_old_key' not in config.content | b64decode"
+          - "'explicit_host_keys' not in config.content | b64decode"
+
+    - name: Configure through the sshd_config dictionary
+      ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      vars:
+        sshd_config:
+          explicit_host_keys:
+            - {path: /tmp/ssh_host_new_key, type: ed25519}
+
+    - name: Read configuration set through the sshd_config dictionary
+      ansible.builtin.slurp:
+        src: "{{ main_sshd_config }}"
+      register: config
+
+    - name: Verify the sshd_config dictionary
+      tags: tests::verify
+      ansible.builtin.assert:
+        that:
+          - "'HostKey /tmp/ssh_host_new_key' in config.content | b64decode"
+          - "'/tmp/ssh_host_old_key' not in config.content | b64decode"
+          - "'explicit_host_keys' not in config.content | b64decode"
+
+    - name: Configure through sshd_explicit_host_keys over the dictionary
+      ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      vars:
+        sshd_explicit_host_keys:
+          - {path: /tmp/ssh_host_new_key, type: ed25519}
+        sshd:
+          explicit_host_keys:
+            - {path: /tmp/ssh_host_old_key, type: ed25519}
+
+    - name: Read configuration set through sshd_explicit_host_keys over the dictionary
+      ansible.builtin.slurp:
+        src: "{{ main_sshd_config }}"
+      register: config
+
+    - name: Verify sshd_explicit_host_keys over the dictionary
+      tags: tests::verify
+      ansible.builtin.assert:
+        that:
+          - "'HostKey /tmp/ssh_host_new_key' in config.content | b64decode"
+          - "'/tmp/ssh_host_old_key' not in config.content | b64decode"
+          - "'explicit_host_keys' not in config.content | b64decode"
+
+    - name: Configure through an empty dictionary entry
+      ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      vars:
+        sshd:
+          explicit_host_keys:
+          HostKey: /tmp/ssh_host_rsa_other_key
+
+    - name: Read configuration set through an empty dictionary entry
+      ansible.builtin.slurp:
+        src: "{{ main_sshd_config }}"
+      register: config
+
+    - name: Verify an empty dictionary entry
+      tags: tests::verify
+      ansible.builtin.assert:
+        that:
+          - "'HostKey /tmp/ssh_host_rsa_other_key' in config.content | b64decode"
+          - "'/tmp/ssh_host_new_key' not in config.content | b64decode"
+          - "'explicit_host_keys' not in config.content | b64decode"
+
+    - name: "Restore configuration files"
+      ansible.builtin.include_tasks: tasks/restore.yml

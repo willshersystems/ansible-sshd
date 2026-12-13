@@ -95,6 +95,15 @@ sshd_authorizedprincipals_file_mode: "{{ __sshd_authorizedprincipals_file_mode }
 # permissions. To disable this check, set sshd_verify_hostkeys to false
 sshd_verify_hostkeys: "auto"
 
+# Explicit list of host keys. If not empty, it determines the HostKey lines,
+# unless HostKey is set elsewhere, which then wins.
+# Items: path (required), type, bits, state (present, dontlist)
+# Set it as sshd_ExplicitHostKeys or as ExplicitHostKeys in sshd_config / sshd
+
+
+# Additional host key types for sshd_explicit_host_keys, see README.md
+sshd_explicit_host_key_types: {}
+
 sshd_hostkey_owner: "{{ __sshd_hostkey_owner }}"
 sshd_hostkey_group: "{{ __sshd_hostkey_group }}"
 sshd_hostkey_mode: "{{ __sshd_hostkey_mode }}"
