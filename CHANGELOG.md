@@ -1,6 +1,21 @@
 Changelog
 =========
 
+[v0.37.0] - 2026-12-15
+--------------------
+
+### New Features
+
+- feat: Support additional ML-DSA host key types (#411)
+
+### Bug Fixes
+
+- fix: detect key type of ML-DSA host key files (#409)
+
+### Other Changes
+
+- docs: Add AGENTS.md with developer conventions for the sshd role (#401)
+
 [v0.36.0] - 2026-12-08
 --------------------
 
