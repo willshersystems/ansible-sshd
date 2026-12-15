@@ -1,0 +1,36 @@
+---
+# Task file: run the role with invalid host key settings, check it rejects them
+# Input:
+# - __case.name: what is tested
+# - __case.config: value for sshd_config, default {}
+# - __case.types: value for sshd_explicit_host_key_types, default {}
+# - __case.message: text that must be in the error message
+# - __case.argspec: true if ansible-core 2.11 and later may reject the input
+#   in argument validation first, with an argument_errors list
+- name: Reject {{ __case.name }}
+  block:
+    - name: Run the role with {{ __case.name }}
+      ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      vars:
+        sshd_config: "{{ __case.config | default({}) }}"
+        sshd_explicit_host_key_types: "{{ __case.types | default({}) }}"
+
+    - name: Unreachable
+      ansible.builtin.fail:
+        msg: The role accepted {{ __case.name }}
+
+  rescue:
+    - name: Check that the failure came from validation of {{ __case.name }}
+      tags: tests::verify
+      ansible.builtin.assert:
+        that: >-
+          __case.message in __failure_messages
+          or (__case.argspec | default(false)
+              and ansible_failed_result.argument_errors is defined)
+        fail_msg: "Expected '{{ __case.message }}', got: {{ __failure_messages }}"
+      vars:
+        __failure_messages: >-
+          {{ ([ansible_failed_result.msg | default('') | string]
+              + (ansible_failed_result.results | default([])
+                 | map(attribute='msg') | map('default', '') | list))
+             | join(' ') }}
