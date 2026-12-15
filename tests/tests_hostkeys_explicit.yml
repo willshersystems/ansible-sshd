@@ -131,10 +131,20 @@
             msg: The role accepted an unknown key
 
       rescue:
-        - name: Check the failure came from argument validation
+        # ansible-core before 2.11 does not validate argument specs, so the
+        # role itself rejects the item there
+        - name: Check the failure came from validation
           tags: tests::verify
           ansible.builtin.assert:
-            that: ansible_failed_result.argument_errors is defined
+            that: >-
+              ansible_failed_result.argument_errors is defined
+              or 'Invalid explicit_host_keys item' in __failure_messages
+          vars:
+            __failure_messages: >-
+              {{ ([ansible_failed_result.msg | default('') | string]
+                  + (ansible_failed_result.results | default([])
+                     | map(attribute='msg') | map('default', '') | list))
+                 | join(' ') }}
 
     - name: Configure through the sshd dictionary
       ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
