@@ -73,6 +73,19 @@ __sshd_drop_in_dir_mode: "0755"
 # drop-in directory is used.
 __sshd_verify_hostkeys_default: []
 
+# Supported host key types for automatic key generation, ordered so compound
+# names are matched before their shorter components.
+__sshd_hostkey_types:
+  - mldsa44-ed25519
+  - mldsa87-p384
+  - mldsa44
+  - mldsa65
+  - mldsa87
+  - ed25519
+  - ecdsa
+  - rsa
+  - dsa
+
 # This switch can control if the validate step is supported by the target OS.
 # This is useful for very old OpenSSH or for tests that generate invalid configurations
 __sshd_supports_validate: true

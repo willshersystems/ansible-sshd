@@ -75,16 +75,26 @@
       {% endif %}
   block:
     - name: Make sure hostkeys are available
-      ansible.builtin.shell: |
-        set -eu
-        if set -o | grep pipefail >/dev/null 2>&1 ; then
-          set -o pipefail
-        fi
-        {% if sshd_sysconfig %}
-          source /etc/sysconfig/sshd
-        {% endif %}
-        ssh-keygen -q -t {{ item | regex_search('(rsa|mldsa44[-_]ed25519|ecdsa|ed25519|(?<![a-z])dsa)') | replace('_', '-') }} -f {{ item | quote }} -C '' -N ''
-      args:
+      vars:
+        __sshd_hostkey_pattern: >-
+          (?<![a-zA-Z0-9])({{ __sshd_hostkey_types | map('regex_escape') | join('|') }})(?![a-zA-Z0-9])
+        __sshd_hostkey_type: >-
+          {{ (item | basename | replace('_', '-') | regex_search(__sshd_hostkey_pattern)) | default('', true) }}
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          if set -o | grep pipefail >/dev/null 2>&1 ; then
+            set -o pipefail
+          fi
+          {% if sshd_sysconfig %}
+            source /etc/sysconfig/sshd
+          {% endif %}
+          {% if __sshd_hostkey_type %}
+            ssh-keygen -q -t {{ __sshd_hostkey_type | quote }} -f {{ item | quote }} -C '' -N ''
+          {% else %}
+            printf 'Cannot determine host key type from %s\n' {{ item | quote }} >&2
+            exit 1
+          {% endif %}
         creates: "{{ item }}"
       loop: "{{ __sshd_verify_hostkeys | from_json | list }}"
       changed_when: false
