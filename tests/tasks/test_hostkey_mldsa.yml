@@ -1,0 +1,115 @@
+---
+# Inputs:
+#   __sshd_mldsa_case: dict with keys:
+#     path: host key file path to configure via HostKey
+#     type: expected ssh-keygen -t argument (empty string for unknown key names)
+- name: Remove temporary probe key before testing
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /tmp/ssh_host_mldsa_probe_key
+    - /tmp/ssh_host_mldsa_probe_key.pub
+
+- name: Probe whether ssh-keygen supports the key type
+  ansible.builtin.command:
+    argv:
+      - ssh-keygen
+      - -q
+      - -t
+      - "{{ __sshd_mldsa_case.type }}"
+      - -f
+      - /tmp/ssh_host_mldsa_probe_key
+      - -C
+      - ""
+      - -N
+      - ""
+  register: __sshd_mldsa_probe
+  changed_when: false
+  failed_when: false
+  when: __sshd_mldsa_case.type | length > 0
+
+- name: Read probe public key
+  ansible.builtin.slurp:
+    src: /tmp/ssh_host_mldsa_probe_key.pub
+  register: __sshd_mldsa_probe_pubkey
+  when:
+    - __sshd_mldsa_case.type | length > 0
+    - __sshd_mldsa_probe.rc == 0
+
+- name: Remove temporary probe key
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /tmp/ssh_host_mldsa_probe_key
+    - /tmp/ssh_host_mldsa_probe_key.pub
+
+- name: Run the role with the ML-DSA host key
+  block:
+    - name: Configure sshd with the ML-DSA host key
+      ansible.builtin.include_tasks: run_role_with_clear_facts.yml
+      vars:
+        sshd_config:
+          HostKey: "{{ __sshd_mldsa_case.path }}"
+  rescue:
+    - name: Record failure details
+      ansible.builtin.set_fact:
+        __sshd_mldsa_role_failed: true
+        __sshd_mldsa_failed_stderr: >-
+          {{ ([ansible_failed_result.stderr | default('')]
+              + (ansible_failed_result.results | default([])
+                 | map(attribute='stderr') | map('default', '') | list))
+             | join(' ') }}
+
+    - name: Show why the role failed
+      ansible.builtin.debug:
+        var: ansible_failed_result
+
+- name: Check whether private key was created
+  ansible.builtin.stat:
+    path: "{{ __sshd_mldsa_case.path }}"
+  register: __sshd_mldsa_privkey_stat
+
+- name: Check whether public key was created
+  ansible.builtin.stat:
+    path: "{{ __sshd_mldsa_case.path }}.pub"
+  register: __sshd_mldsa_pubkey_stat
+
+- name: Read generated public key
+  ansible.builtin.slurp:
+    src: "{{ __sshd_mldsa_case.path }}.pub"
+  register: __sshd_mldsa_pubkey
+  when: __sshd_mldsa_pubkey_stat.stat.exists
+
+- name: Verify supported ML-DSA key was created with the expected type
+  tags: tests::verify
+  ansible.builtin.assert:
+    that:
+      - __sshd_mldsa_privkey_stat.stat.exists
+      - __sshd_mldsa_pubkey_stat.stat.exists
+      - (__sshd_mldsa_pubkey.content | b64decode).split()[0] == (__sshd_mldsa_probe_pubkey.content | b64decode).split()[0]
+  when:
+    - __sshd_mldsa_case.type | length > 0
+    - __sshd_mldsa_probe.rc == 0
+
+- name: Verify unsupported ML-DSA key failed with the detected key type
+  tags: tests::verify
+  ansible.builtin.assert:
+    that:
+      - __sshd_mldsa_role_failed | default(false)
+      - not __sshd_mldsa_privkey_stat.stat.exists
+      - "'Cannot determine host key type' not in (__sshd_mldsa_failed_stderr | default(''))"
+      - __sshd_mldsa_case.type in (__sshd_mldsa_failed_stderr | default(''))
+  when:
+    - __sshd_mldsa_case.type | length > 0
+    - __sshd_mldsa_probe.rc != 0
+
+- name: Verify unknown ML-DSA key name failed without creating a key
+  tags: tests::verify
+  ansible.builtin.assert:
+    that:
+      - __sshd_mldsa_role_failed | default(false)
+      - not __sshd_mldsa_privkey_stat.stat.exists
+      - "'Cannot determine host key type' in (__sshd_mldsa_failed_stderr | default(''))"
+  when: __sshd_mldsa_case.type | length == 0
