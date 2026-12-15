@@ -1,0 +1,267 @@
+---
+- name: Test that invalid host key settings are rejected
+  hosts: all
+  vars:
+    __sshd_test_backup_files:
+      - /etc/ssh/sshd_config
+      - /etc/ssh/sshd_config.d/00-ansible_system_role.conf
+  tasks:
+    - name: "Backup configuration files"
+      ansible.builtin.include_tasks: tasks/backup.yml
+
+    - name: Run the role with invalid settings
+      ansible.builtin.include_tasks: tasks/assert_explicit_host_keys_rejected.yml
+      loop_control:
+        loop_var: __case
+        label: "{{ __case.name }}"
+      loop:
+        - name: a boolean as bits
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: rsa
+                bits: true
+          message: Invalid explicit_host_keys item
+        - name: a float as bits
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ecdsa
+                bits: 256.5
+          message: Invalid explicit_host_keys item
+        - name: a string as bits
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: rsa
+                bits: '4096'
+          message: Invalid explicit_host_keys item
+        - name: bits for a type without bits
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+                bits: 256
+          message: Invalid explicit_host_keys item
+        - name: a directory as path
+          config:
+            explicit_host_keys:
+              - path: /
+          message: Invalid explicit_host_keys item
+        - name: a path with a trailing slash
+          config:
+            explicit_host_keys:
+              - path: /tmp/dir/
+                state: absent
+          message: Invalid explicit_host_keys item
+        - name: a relative path
+          config:
+            explicit_host_keys:
+              - path: tmp/key
+          message: Invalid explicit_host_keys item
+        - name: a path that is not a string
+          config:
+            explicit_host_keys:
+              - path: 42
+                state: absent
+          message: Invalid explicit_host_keys item
+        - name: a path with a quote
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key"
+                type: ed25519
+          message: Invalid explicit_host_keys item
+        - name: a path with a space
+          config:
+            explicit_host_keys:
+              - path: "/tmp/ssh_host_inv key"
+                type: ed25519
+          message: Invalid explicit_host_keys item
+        - name: a path with a tab
+          config:
+            explicit_host_keys:
+              - path: "/tmp/ssh_host_inv\tkey" # noqa: no-tabs
+                type: ed25519
+          message: Invalid explicit_host_keys item
+        - name: a path with a carriage return
+          config:
+            explicit_host_keys:
+              - path: "/tmp/ssh_host_inv_key\r"
+                type: ed25519
+          message: Invalid explicit_host_keys item
+        - name: a path with a newline
+          config:
+            explicit_host_keys:
+              - path: "/tmp/ssh_host_inv_key\n"
+                type: ed25519
+          message: Invalid explicit_host_keys item
+        - name: a list as type
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type:
+                  - rsa
+                bits: 4096
+          message: Invalid explicit_host_keys item
+        - name: a dict as type
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type:
+                  a: 1
+          message: Invalid explicit_host_keys item
+        - name: an unknown type
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: nosuchalgo
+          message: Invalid explicit_host_keys item
+        - name: an unknown state
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+                state: maybe
+          message: Invalid explicit_host_keys item
+        - name: an unknown item key
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+                flavor: vanilla
+          message: Invalid explicit_host_keys item
+        - name: false as explicit_host_keys
+          config:
+            explicit_host_keys: false
+          message: explicit_host_keys must be a list
+        - name: an empty string as explicit_host_keys
+          config:
+            explicit_host_keys: ''
+          message: explicit_host_keys must be a list
+        - name: zero as explicit_host_keys
+          config:
+            explicit_host_keys: 0
+          message: explicit_host_keys must be a list
+        - name: an empty dictionary as explicit_host_keys
+          config:
+            explicit_host_keys: {}
+          message: explicit_host_keys must be a list
+        - name: a string as explicit_host_keys
+          config:
+            explicit_host_keys: /tmp/x
+          message: explicit_host_keys must be a list
+        - name: types that are not a dictionary
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+          types:
+            - a
+            - b
+          message: sshd_explicit_host_key_types must be a dictionary
+          argspec: true
+        - name: a type name with a leading hyphen
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+          types:
+            -foo:
+              bits: none
+          message: Invalid sshd_explicit_host_key_types entry
+        - name: a type name with a trailing space
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+          types:
+            'foo ':
+              bits: none
+          message: Invalid sshd_explicit_host_key_types entry
+        - name: a type name with a trailing newline
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+          types:
+            "foo\n":
+              bits: none
+          message: Invalid sshd_explicit_host_key_types entry
+        - name: upper case in a type name
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+          types:
+            Foo:
+              bits: none
+          message: Invalid sshd_explicit_host_key_types entry
+        - name: an empty list of bits
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+          types:
+            foo:
+              bits: []
+          message: Invalid sshd_explicit_host_key_types entry
+        - name: bits as strings
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+          types:
+            foo:
+              bits:
+                - '256'
+          message: Invalid sshd_explicit_host_key_types entry
+        - name: a boolean in bits
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+          types:
+            foo:
+              bits:
+                - true
+          message: Invalid sshd_explicit_host_key_types entry
+        - name: zero in bits
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+          types:
+            foo:
+              bits:
+                - 0
+          message: Invalid sshd_explicit_host_key_types entry
+        - name: an unknown key next to bits
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+          types:
+            foo:
+              bits: none
+              extra: 1
+          message: Invalid sshd_explicit_host_key_types entry
+        - name: a type without bits
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+          types:
+            foo: {}
+          message: Invalid sshd_explicit_host_key_types entry
+        - name: unknown bits keyword
+          config:
+            explicit_host_keys:
+              - path: /tmp/ssh_host_inv_key
+                type: ed25519
+          types:
+            foo:
+              bits: maybe
+          message: Invalid sshd_explicit_host_key_types entry
+
+    - name: "Restore configuration files"
+      ansible.builtin.include_tasks: tasks/restore.yml
