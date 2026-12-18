@@ -1,0 +1,143 @@
+---
+- name: Test host key types
+  hosts: all
+  vars:
+    __sshd_test_backup_files:
+      - /etc/ssh/sshd_config
+      - /etc/ssh/sshd_config.d/00-ansible_system_role.conf
+      - /tmp/ssh_host_new_key
+      - /tmp/ssh_host_new_key.pub
+      - /tmp/ssh_host_other_pqc_key
+      - /tmp/ssh_host_other_pqc_key.pub
+  tasks:
+    - name: "Backup configuration files"
+      ansible.builtin.include_tasks: tasks/backup.yml
+
+    - name: Remove test keys
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /tmp/ssh_host_new_key
+        - /tmp/ssh_host_new_key.pub
+        - /tmp/ssh_host_other_pqc_key
+        - /tmp/ssh_host_other_pqc_key.pub
+
+    - name: Accept a 2048 bit RSA key with the built-in constraint
+      ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      vars:
+        sshd_explicit_host_keys:
+          - {path: /tmp/ssh_host_new_key, type: rsa, bits: 2048}
+
+    - name: Check the 2048 bit key
+      ansible.builtin.command: ssh-keygen -l -f /tmp/ssh_host_new_key.pub
+      register: rsa2048
+      changed_when: false
+
+    - name: Verify the key size
+      tags: tests::verify
+      ansible.builtin.assert:
+        that: rsa2048.stdout.startswith('2048 ')
+
+    - name: Remove the test key
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /tmp/ssh_host_new_key
+        - /tmp/ssh_host_new_key.pub
+
+    - name: Override the constraint of a built-in type, 2048 must be rejected
+      block:
+        - name: Run the role with a 2048 bit RSA key
+          ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+          vars:
+            sshd_explicit_host_key_types:
+              rsa: {bits: [3072, 4096]}
+            sshd_explicit_host_keys:
+              - {path: /tmp/ssh_host_new_key, type: rsa, bits: 2048}
+
+        - name: Unreachable
+          ansible.builtin.fail:
+            msg: The role ignored sshd_explicit_host_key_types
+
+      rescue:
+        - name: Check the failure came from validation
+          tags: tests::verify
+          ansible.builtin.assert:
+            that: "'Invalid explicit_host_keys item' in __failure_messages"
+          vars:
+            __failure_messages: >-
+              {{ ([ansible_failed_result.msg | default('') | string]
+                  + (ansible_failed_result.results | default([])
+                     | map(attribute='msg') | map('default', '') | list))
+                 | join(' ') }}
+
+    - name: Accept a 4096 bit RSA key with the overridden constraint
+      ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+      vars:
+        sshd_explicit_host_key_types:
+          rsa: {bits: [3072, 4096]}
+        sshd_explicit_host_keys:
+          - {path: /tmp/ssh_host_new_key, type: rsa, bits: 4096}
+
+    - name: Check the 4096 bit key
+      ansible.builtin.command: ssh-keygen -l -f /tmp/ssh_host_new_key.pub
+      register: rsa4096
+      changed_when: false
+
+    - name: Verify the key size of the overridden type
+      tags: tests::verify
+      ansible.builtin.assert:
+        that: rsa4096.stdout.startswith('4096 ')
+
+    - name: Check for PQC support
+      ansible.builtin.command: ssh -Q key
+      register: keytypes
+      changed_when: false
+
+    - name: Generate a PQC key where OpenSSH supports it
+      when: "'ssh-mldsa44-ed25519' in keytypes.stdout_lines"
+      block:
+        - name: Configure sshd with a PQC key
+          ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+          vars:
+            sshd_explicit_host_keys:
+              - {path: /tmp/ssh_host_other_pqc_key, type: mldsa44-ed25519}
+
+        - name: Read public key
+          ansible.builtin.slurp:
+            src: /tmp/ssh_host_other_pqc_key.pub
+          register: pqc
+
+        - name: Verify the key type
+          tags: tests::verify
+          ansible.builtin.assert:
+            that: (pqc.content | b64decode).startswith('ssh-mldsa44-ed25519 ')
+
+    - name: Reject an unknown type
+      block:
+        - name: Run the role with an unknown type
+          ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+          vars:
+            sshd_explicit_host_keys:
+              - {path: /tmp/ssh_host_new_key, type: nosuchalgo}
+
+        - name: Unreachable
+          ansible.builtin.fail:
+            msg: The role accepted an unknown type
+
+      rescue:
+        - name: Check the failure came from validation
+          tags: tests::verify
+          ansible.builtin.assert:
+            that: "'Invalid explicit_host_keys item' in __failure_messages"
+          vars:
+            __failure_messages: >-
+              {{ ([ansible_failed_result.msg | default('') | string]
+                  + (ansible_failed_result.results | default([])
+                     | map(attribute='msg') | map('default', '') | list))
+                 | join(' ') }}
+
+    - name: "Restore configuration files"
+      ansible.builtin.include_tasks: tasks/restore.yml

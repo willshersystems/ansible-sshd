@@ -68,6 +68,28 @@ __sshd_vendor_main_config_file: ~
 
 __sshd_drop_in_dir_mode: "0755"
 
+# Another HostKey setting wins over __sshd_explicit_host_keys
+__sshd_explicit_active: >-
+  {{ __sshd_explicit_host_keys | length > 0 and sshd_HostKey is not defined
+     and __sshd_config['HostKey'] is not defined }}
+
+# Host key types for explicit_host_keys. The name is the argument of
+# `ssh-keygen -t`. bits is "none" (the type takes no size), "required" or a list
+# of allowed sizes.
+# To add an algorithm, see "Adding a new host key algorithm" in README.md
+__sshd_explicit_key_types_builtin:
+  rsa: {bits: required}
+  ecdsa: {bits: [256, 384, 521]}
+  ed25519: {bits: none}
+  mldsa44-ed25519: {bits: none}  # OpenSSH 10.6 or later
+  mldsa87-p384: {bits: none}  # likely OpenSSH 10.7 and later
+  mldsa44:  {bits: none}  # Fedora 46 and later
+  mldsa65:  {bits: none}  # Fedora 46 and later
+  mldsa87:  {bits: none}  # Fedora 46 and later
+__sshd_explicit_key_types: >-
+  {{ __sshd_explicit_key_types_builtin
+     | combine(sshd_explicit_host_key_types | default({}, true)) }}
+
 # The list of hostkeys to check when there are none listed in configuration file.
 # This is usually the case when the selection is up to the OpenSSH defaults or
 # drop-in directory is used.

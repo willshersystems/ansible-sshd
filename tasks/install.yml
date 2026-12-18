@@ -32,6 +32,10 @@
   when:
     - __sshd_hostkeys_nofips | d([]) | length > 0
 
+- name: Handle explicitly listed host keys
+  ansible.builtin.include_tasks: explicit_hostkeys.yml
+  when: __sshd_explicit_host_keys | length > 0
+
 - name: Make sure hostkeys are available and have expected permissions
   vars:
     &share_vars # 'MAo=' evaluates to '0\n' in base 64 encoding, which is default
@@ -42,7 +46,9 @@
     # This mimics the macro body_option() in sshd_config.j2
     # The explicit to_json filter is needed for Python 2 compatibility
     __sshd_hostkeys_from_config: >-
-      {% if sshd_HostKey is defined %}
+      {% if __sshd_explicit_active | bool %}
+        {{ __sshd_explicit_listed | to_json }}
+      {% elif sshd_HostKey is defined %}
         {{ sshd_HostKey | to_json }}
       {% elif __sshd_config['HostKey'] is defined %}
         {{ __sshd_config['HostKey'] | to_json }}
@@ -56,7 +62,7 @@
         {{ [] | to_json }}
       {% endif %}
     __sshd_verify_hostkeys: >-
-      {% if not sshd_verify_hostkeys %}
+      {% if not sshd_verify_hostkeys or __sshd_explicit_active | bool %}
         {{ [] | to_json }}
       {% elif sshd_verify_hostkeys == 'auto' %}
         {% if not __sshd_hostkeys_from_config | from_json %}
@@ -196,6 +202,18 @@
         state: absent
       changed_when: false
       when: sshd_test_hostkey.path is defined
+
+# Only after the new configuration has been written and validated.
+# Keys named by a winning HostKey setting are never deleted.
+- name: Delete host keys marked as absent
+  ansible.builtin.file:
+    path: "{{ item.0 }}{{ item.1 }}"
+    state: absent
+  loop: >-
+    {{ __sshd_explicit_host_keys | selectattr('state', 'defined')
+       | selectattr('state', 'equalto', 'absent') | map(attribute='path')
+       | difference([sshd_HostKey | d(__sshd_config['HostKey'] | d([]))] | flatten)
+       | product(['', '.pub']) | list }}
 
 - name: Install and start systemd service
   ansible.builtin.include_tasks: install_service.yml
