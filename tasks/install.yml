@@ -215,6 +215,13 @@
        | difference([sshd_HostKey | d(__sshd_config['HostKey'] | d([]))] | flatten)
        | product(['', '.pub']) | list }}
 
+# Independent of sshd_install_service: vendor socket units can use the drop-in
+- name: Configure socket IP access list
+  ansible.builtin.include_tasks: socket_accesslist.yml
+  when:
+    - __sshd_systemd_ip | length > 0
+    - ansible_facts['service_mgr'] == 'systemd'
+
 - name: Install and start systemd service
   ansible.builtin.include_tasks: install_service.yml
 

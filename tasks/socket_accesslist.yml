@@ -1,0 +1,29 @@
+---
+# DRAFT: IP access list for the sshd socket unit
+- name: Refuse an access list that would not be enforced
+  ansible.builtin.assert:
+    that:
+      - sshd_systemd_unit == 'socket'
+    fail_msg: >-
+      sshd_config.Systemd IP address lists are only applied to the socket unit,
+      but sshd_systemd_unit is '{{ sshd_systemd_unit }}'.
+
+- name: Ensure socket drop-in directory exists
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ sshd_service }}.socket.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install socket access list drop-in
+  ansible.builtin.template:
+    src: sshd_socket_accesslist.conf.j2
+    dest: "/etc/systemd/system/{{ sshd_service }}.socket.d/accesslist.conf"
+    owner: root
+    group: root
+    mode: "0644"
+    backup: "{{ sshd_backup }}"
+  notify:
+    - sshd_daemon_reload
+    - sshd_socket_restart
