@@ -277,6 +277,42 @@ argument_specs:
           are configured. Accepts `false` or an empty list to skip
           the check, or a list of host key paths such as
           `/etc/ssh/ssh_host_rsa_key`.
+      sshd_explicit_host_keys:
+        type: list
+        elements: dict
+        description: >
+          List of host keys, also accepted as `explicit_host_keys` in
+          `sshd_config` or `sshd`.
+        options:
+          path:
+            type: str
+            required: true
+            description: Absolute path of the private key.
+          type:
+            type: str
+            description: >
+              Key type, required for `present`. Not limited to fixed choices,
+              see `sshd_explicit_host_key_types`.
+          bits:
+            type: int
+            description: Key size, for types that take one.
+          state:
+            type: str
+            choices: [present, retiring, absent, dontlist]
+            description: What to do with the key, `present` if not set.
+      sshd_explicit_host_key_types:
+        type: dict
+        description: >
+          Additional host key types, mapping the `ssh-keygen -t` name to
+          a dict with the single key `bits`, which is `none` (the type
+          takes no size), `required` (any positive integer) or a
+          non-empty list of positive integers, for example
+          `{newalgo-ed25519: {bits: none}}`. A name has lower case
+          letters, digits and hyphens and does not start with a hyphen.
+          The entries are merged over the built-in types, so an entry
+          for a built-in name such as `rsa` replaces its sizes. The
+          names are arbitrary, so the entries are checked by the role,
+          not by this specification.
       sshd_hostkey_owner:
         type: str
         default: "{{ __sshd_hostkey_owner }}"

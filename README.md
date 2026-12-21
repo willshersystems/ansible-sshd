@@ -426,6 +426,164 @@ able to start on the first attempt.
 
 To disable this check, set this to empty list.
 
+#### sshd_explicit_host_keys
+
+This option is for rotating host keys: moving from weak host keys to stronger
+ones with as little disturbance to clients as possible.
+
+Simply replacing a host key is disruptive. Every client that has the old key in
+`known_hosts` warns that the host identification has changed, and with strict
+checking refuses to connect. Users then learn to ignore that warning, or to
+delete `known_hosts` entries without looking. Instead, add the new keys next to
+the old ones, give clients time to learn them, and only then remove the old
+ones.
+
+To do that, you need to say which keys are old and which are new, and the
+default file names do not tell you. `ssh_host_rsa_key` can hold an RSA key of
+any length, and `ssh_host_ecdsa_key` can be a nistp256, nistp384 or nistp521
+key. The role does not inspect or regenerate existing files, so a `type` and
+`bits` given for an existing file change nothing. Give each new key a new file
+name that states what is in it, such as `ssh_host_rsa4096_key` or
+`ssh_host_ecdsa384_key`, and treat the default names as the old keys to retire.
+
+With `sshd_explicit_host_keys` you list the host keys and what shall happen to
+each of them. The role generates missing keys, writes the matching `HostKey`
+lines and, when you ask for it, deletes old keys.
+
+The list is empty by default. An empty or missing list turns the feature off,
+and the role behaves as it does without it.
+
+##### Where to set it
+
+Set it either as `sshd_explicit_host_keys` or as `explicit_host_keys` in the
+`sshd_config` (or `sshd`) dictionary. It is a setting of the role and not an
+sshd option:
+
+```yaml
+sshd:
+  explicit_host_keys:
+    - {path: /etc/ssh/ssh_host_ecdsa384_key, type: ecdsa, bits: 384}
+```
+
+`sshd_explicit_host_keys` wins over the dictionary. Lists are never merged,
+so give the complete list wherever you override it. `explicit_host_keys` is not
+an sshd option: the role turns it into HostKey lines.
+
+##### Items
+
+* `path`: absolute path of the private key (required), without a trailing
+  slash, quotes or whitespace. The public key is `path` with `.pub` appended.
+* `state`: what to do with the key, `present` if not set.
+* `type`: `rsa`, `ecdsa`, `mldsa44-ed25519`, ... . Actual support for key
+   types depend on the target system. Required for `present`.
+   See below for adding more.
+* `bits`: an integer. Required for `present` RSA and ECDSA keys (ECDSA: 256,
+   384 or 521), not allowed for the other types. `ssh-keygen` enforces the
+   minimum RSA size, and a size policy of your own can be set with
+  `sshd_explicit_host_key_types`.
+
+No other keys are allowed in an item.
+
+| `state` | Generated if missing | Listed as `HostKey` | Files |
+| ------- | -------------------- | ------------------- | ----- |
+| `present` | yes | yes | kept |
+| `retiring` | no | yes, if the file exists | kept |
+| `dontlist` | no | no | kept |
+| `absent` | no | no | deleted |
+
+`dontlist` has the same effect as leaving the key out of the list. It lets you
+record that the key is deliberately unused.
+
+At least one key must end up listed, else the role fails.
+
+##### Order of the HostKey lines
+
+`retiring` keys are listed first, then `present` keys, each group in the order
+of your list. This matters: if there are two keys of the same type, sshd uses
+the first one for key exchange. So during a transition, clients keep seeing the
+old key they already trust.
+
+##### Replacing host keys
+
+1. Mark the old keys `retiring` and add the new ones:
+
+   ```yaml
+   sshd_explicit_host_keys:
+     - {path: /etc/ssh/ssh_host_rsa_key, state: retiring}
+     - {path: /etc/ssh/ssh_host_ecdsa_key, state: retiring}
+     - {path: /etc/ssh/ssh_host_rsa4096_key, type: rsa, bits: 4096}
+     - {path: /etc/ssh/ssh_host_ecdsa384_key, type: ecdsa, bits: 384}
+   ```
+
+2. Wait. Clients with `UpdateHostKeys` enabled (see `ssh_config(5)`) can learn
+   the new keys when they connect during this time. Update `known_hosts` files
+   you manage and SSHFP records yourself.
+3. Change `retiring` to `dontlist`. If nothing breaks, change it to `absent`.
+   Deleted keys cannot be recovered by the role.
+
+Clients that did not learn a new key in time will still report that the host
+key changed, or refuse to connect. The longer the old keys stay, the fewer of
+those there are.
+
+##### Interaction with other settings
+
+* `sshd_verify_hostkeys` is ignored while the list determines the `HostKey`
+  lines.
+* If `HostKey` is set through `sshd_HostKey` or the `sshd_config` / `sshd`
+  dictionary, that setting wins and determines the `HostKey` lines. Missing
+  `present` keys are still generated and `absent` keys still deleted, except
+  those named by `HostKey`.
+* `HostKey` lines in files the role does not manage are not checked. Make sure
+  they do not refer to keys you delete.
+* Keys are deleted only after the new configuration has been written and
+  validated. Certificates (`-cert.pub`) are not deleted.
+
+#### Adding a new host key algorithm
+
+The name of a type is what `ssh-keygen -t` expects, which is not always the
+name of the public key algorithm (`ssh-mldsa44-ed25519` is generated with
+`-t mldsa44-ed25519`). The target host's OpenSSH must support it, check with
+`ssh -Q key`. There is no check per host: on an older OpenSSH, key generation
+fails, so only list the key for hosts that support it.
+
+To use a new type right away, declare it in the inventory:
+
+```yaml
+sshd_explicit_host_key_types:
+  newalgo-ed25519: {bits: none}   # or "required", or a list such as [3, 5]
+sshd_explicit_host_keys:
+  - {path: /etc/ssh/ssh_host_newalgo_ed25519_key, type: newalgo-ed25519}
+```
+
+Keys named by `HostKey` instead of `sshd_explicit_host_keys` get their type
+from the file name, so include the type name in it (`-` or `_`).
+
+To restrict a built-in type, for example to allow only 3072 and 4096 bit RSA
+keys, override it the same way:
+
+```yaml
+sshd_explicit_host_key_types:
+  rsa: {bits: [3072, 4096]}
+```
+
+A name can have lower case letters, digits and hyphens and must not start with
+a hyphen. The only key is `bits`, which is `none` (the type takes no size),
+`required` (any positive integer) or a non-empty list of positive integers.
+
+To add it to the role for good:
+
+1. Add one line to `__sshd_explicit_key_types_builtin` in `vars/main.yml`.
+2. Name it in the `type` list above.
+3. Also add the name to `__sshd_hostkey_types` in `vars/main.yml`, before any
+   shorter name it starts with, so that keys named by `HostKey` are generated
+   with this type.
+4. Extend `tests/tests_hostkeys_explicit_types.yml`.
+
+Also check `HostKeyAlgorithms`, if you restrict it, and your clients. A new
+type does not help a client that cannot verify it, so keep a classical key
+listed during the transition. This mechanism assumes that `ssh-keygen -t`,
+an optional `-b` and one private key file with a `.pub` file are enough.
+
 #### sshd_hostkey_owner, sshd_hostkey_group, sshd_hostkey_mode
 
 Use these variables to set the ownership and permissions for the host keys from

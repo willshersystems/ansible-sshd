@@ -1,0 +1,13 @@
+{{ (ansible_managed ~ "\nwillshersystems:ansible-sshd") | comment(prefix="", postfix="") }}
+[Socket]
+{% for entry in __sshd_systemd_ip.IPAddressAllow | default([]) %}
+# Allow: {{ entry.name | default('unnamed') }}
+{% for address in [entry.address] | flatten %}
+IPAddressAllow={{ address }}
+{% endfor %}
+
+{% endfor %}
+
+{% for address in [__sshd_systemd_ip.IPAddressDeny | default([])] | flatten %}
+IPAddressDeny={{ address }}
+{% endfor %}
