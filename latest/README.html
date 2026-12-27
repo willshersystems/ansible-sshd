@@ -193,6 +193,11 @@ id="toc-sshd_config_owner-sshd_config_group-sshd_config_mode">sshd_config_owner,
 sshd_config_group, sshd_config_mode</a></li>
 <li><a href="#sshd_verify_hostkeys"
 id="toc-sshd_verify_hostkeys">sshd_verify_hostkeys</a></li>
+<li><a href="#sshd_explicit_host_keys"
+id="toc-sshd_explicit_host_keys">sshd_explicit_host_keys</a></li>
+<li><a href="#adding-a-new-host-key-algorithm"
+id="toc-adding-a-new-host-key-algorithm">Adding a new host key
+algorithm</a></li>
 <li><a href="#sshd_hostkey_owner-sshd_hostkey_group-sshd_hostkey_mode"
 id="toc-sshd_hostkey_owner-sshd_hostkey_group-sshd_hostkey_mode">sshd_hostkey_owner,
 sshd_hostkey_group, sshd_hostkey_mode</a></li>
@@ -472,7 +477,7 @@ remove ports, you will need to use the selinux system role directly.</p>
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sshd_config</span><span class="kw">:</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">Compression</span><span class="kw">:</span><span class="at"> delayed</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">ListenAddress</span><span class="kw">:</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fl">0.0.0.0</span></span></code></pre></div>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">- </span><span class="at">0.0.0.0</span></span></code></pre></div>
 <p><em>Note</em>: This variable was previous called <code>sshd</code>.
 <code>sshd</code> is can still be used but is deprecated and will be
 removed in a future release.</p>
@@ -486,8 +491,8 @@ configuration. Lists can be used for multiline configuration items.
 e.g.</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sshd_ListenAddress</span><span class="kw">:</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fl">0.0.0.0</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">&#39;::&#39;</span></span></code></pre></div>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="at">0.0.0.0</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="st">&#39;::&#39;</span></span></code></pre></div>
 <p>Renders as:</p>
 <pre class="text"><code>ListenAddress 0.0.0.0
 ListenAddress ::</code></pre>
@@ -498,17 +503,17 @@ items joined by a separator, to match the syntax
 comma-separated:</p>
 <div class="sourceCode" id="cb6"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Ciphers</span><span class="kw">:</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> aes256-ctr</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> aes192-ctr</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> aes128-ctr</span></span></code></pre></div>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="at">aes256-ctr</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="at">aes192-ctr</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="at">aes128-ctr</span></span></code></pre></div>
 <p>Renders as:</p>
 <pre class="text"><code>Ciphers aes256-ctr,aes192-ctr,aes128-ctr</code></pre>
 <p>while options such as <code>AllowUsers</code>, <code>DenyUsers</code>
 and <code>AuthorizedKeysFile</code> are space-separated:</p>
 <div class="sourceCode" id="cb8"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AllowUsers</span><span class="kw">:</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> alice</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> bob</span></span></code></pre></div>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="at">alice</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="at">bob</span></span></code></pre></div>
 <p>Renders as:</p>
 <pre class="text"><code>AllowUsers alice bob</code></pre>
 <p><code>AuthenticationMethods</code> is an oddball, expecting a
@@ -519,8 +524,8 @@ write in YAML, each alternative can be written as a string in sshd's own
 comma-separated syntax:</p>
 <div class="sourceCode" id="cb10"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AuthenticationMethods</span><span class="kw">:</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> publickey,password</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> publickey</span></span></code></pre></div>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="at">publickey,password</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="at">publickey</span></span></code></pre></div>
 <p>or as an inner list of methods, in which case the role does the
 comma-joining:</p>
 <div class="sourceCode" id="cb11"><pre
@@ -529,9 +534,9 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb11-1"><a href=
 to write and read, and tends to upset linters:</p>
 <div class="sourceCode" id="cb12"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AuthenticationMethods</span><span class="kw">:</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="kw">-</span><span class="at"> publickey</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> password</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="kw">-</span><span class="at"> publickey</span></span></code></pre></div>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- - </span><span class="at">publickey</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">- </span><span class="at">password</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- - </span><span class="at">publickey</span></span></code></pre></div>
 <p>A <code>null</code> member of an inner list is left out.</p>
 <p>Finally, the whole value can be given as a single string, exactly as
 it would appear in <code>sshd_config</code>:</p>
@@ -646,6 +651,185 @@ are set to sane defaults. This is useful if the role is used in
 deployment stage to make sure the service is able to start on the first
 attempt.</p>
 <p>To disable this check, set this to empty list.</p>
+<h3 id="sshd_explicit_host_keys">sshd_explicit_host_keys</h3>
+<p>This option is for rotating host keys: moving from weak host keys to
+stronger ones with as little disturbance to clients as possible.</p>
+<p>Simply replacing a host key is disruptive. Every client that has the
+old key in <code>known_hosts</code> warns that the host identification
+has changed, and with strict checking refuses to connect. Users then
+learn to ignore that warning, or to delete <code>known_hosts</code>
+entries without looking. Instead, add the new keys next to the old ones,
+give clients time to learn them, and only then remove the old ones.</p>
+<p>To do that, you need to say which keys are old and which are new, and
+the default file names do not tell you. <code>ssh_host_rsa_key</code>
+can hold an RSA key of any length, and <code>ssh_host_ecdsa_key</code>
+can be a nistp256, nistp384 or nistp521 key. The role does not inspect
+or regenerate existing files, so a <code>type</code> and
+<code>bits</code> given for an existing file change nothing. Give each
+new key a new file name that states what is in it, such as
+<code>ssh_host_rsa4096_key</code> or <code>ssh_host_ecdsa384_key</code>,
+and treat the default names as the old keys to retire.</p>
+<p>With <code>sshd_explicit_host_keys</code> you list the host keys and
+what shall happen to each of them. The role generates missing keys,
+writes the matching <code>HostKey</code> lines and, when you ask for it,
+deletes old keys.</p>
+<p>The list is empty by default. An empty or missing list turns the
+feature off, and the role behaves as it does without it.</p>
+<h4 id="where-to-set-it">Where to set it</h4>
+<p>Set it either as <code>sshd_explicit_host_keys</code> or as
+<code>explicit_host_keys</code> in the <code>sshd_config</code> (or
+<code>sshd</code>) dictionary. It is a setting of the role and not an
+sshd option:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sshd</span><span class="kw">:</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">explicit_host_keys</span><span class="kw">:</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">- {</span><span class="fu">path</span><span class="kw">:</span><span class="fu"> </span><span class="at">/etc/ssh/ssh_host_ecdsa384_key</span><span class="kw">,</span><span class="at"> </span><span class="fu">type</span><span class="kw">:</span><span class="fu"> </span><span class="at">ecdsa</span><span class="kw">,</span><span class="at"> </span><span class="fu">bits</span><span class="kw">:</span><span class="fu"> </span><span class="dv">384</span><span class="kw">}</span></span></code></pre></div>
+<p><code>sshd_explicit_host_keys</code> wins over the dictionary. Lists
+are never merged, so give the complete list wherever you override it.
+<code>explicit_host_keys</code> is not an sshd option: the role turns it
+into HostKey lines.</p>
+<h4 id="items">Items</h4>
+<ul>
+<li><code>path</code>: absolute path of the private key (required),
+without a trailing slash, quotes or whitespace. The public key is
+<code>path</code> with <code>.pub</code> appended.</li>
+<li><code>state</code>: what to do with the key, <code>present</code> if
+not set.</li>
+<li><code>type</code>: <code>rsa</code>, <code>ecdsa</code>,
+<code>mldsa44-ed25519</code>, ... . Actual support for key types depend
+on the target system. Required for <code>present</code>. See below for
+adding more.</li>
+<li><code>bits</code>: an integer. Required for <code>present</code> RSA
+and ECDSA keys (ECDSA: 256, 384 or 521), not allowed for the other
+types. <code>ssh-keygen</code> enforces the minimum RSA size, and a size
+policy of your own can be set with
+<code>sshd_explicit_host_key_types</code>.</li>
+</ul>
+<p>No other keys are allowed in an item.</p>
+<table>
+<thead>
+<tr>
+<th><code>state</code></th>
+<th>Generated if missing</th>
+<th>Listed as <code>HostKey</code></th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>present</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>kept</td>
+</tr>
+<tr>
+<td><code>retiring</code></td>
+<td>no</td>
+<td>yes, if the file exists</td>
+<td>kept</td>
+</tr>
+<tr>
+<td><code>dontlist</code></td>
+<td>no</td>
+<td>no</td>
+<td>kept</td>
+</tr>
+<tr>
+<td><code>absent</code></td>
+<td>no</td>
+<td>no</td>
+<td>deleted</td>
+</tr>
+</tbody>
+</table>
+<p><code>dontlist</code> has the same effect as leaving the key out of
+the list. It lets you record that the key is deliberately unused.</p>
+<p>At least one key must end up listed, else the role fails.</p>
+<h4 id="order-of-the-hostkey-lines">Order of the HostKey lines</h4>
+<p><code>retiring</code> keys are listed first, then
+<code>present</code> keys, each group in the order of your list. This
+matters: if there are two keys of the same type, sshd uses the first one
+for key exchange. So during a transition, clients keep seeing the old
+key they already trust.</p>
+<h4 id="replacing-host-keys">Replacing host keys</h4>
+<ol type="1">
+<li><p>Mark the old keys <code>retiring</code> and add the new ones:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sshd_explicit_host_keys</span><span class="kw">:</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- {</span><span class="fu">path</span><span class="kw">:</span><span class="fu"> </span><span class="at">/etc/ssh/ssh_host_rsa_key</span><span class="kw">,</span><span class="at"> </span><span class="fu">state</span><span class="kw">:</span><span class="fu"> </span><span class="at">retiring</span><span class="kw">}</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- {</span><span class="fu">path</span><span class="kw">:</span><span class="fu"> </span><span class="at">/etc/ssh/ssh_host_ecdsa_key</span><span class="kw">,</span><span class="at"> </span><span class="fu">state</span><span class="kw">:</span><span class="fu"> </span><span class="at">retiring</span><span class="kw">}</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- {</span><span class="fu">path</span><span class="kw">:</span><span class="fu"> </span><span class="at">/etc/ssh/ssh_host_rsa4096_key</span><span class="kw">,</span><span class="at"> </span><span class="fu">type</span><span class="kw">:</span><span class="fu"> </span><span class="at">rsa</span><span class="kw">,</span><span class="at"> </span><span class="fu">bits</span><span class="kw">:</span><span class="fu"> </span><span class="dv">4096</span><span class="kw">}</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- {</span><span class="fu">path</span><span class="kw">:</span><span class="fu"> </span><span class="at">/etc/ssh/ssh_host_ecdsa384_key</span><span class="kw">,</span><span class="at"> </span><span class="fu">type</span><span class="kw">:</span><span class="fu"> </span><span class="at">ecdsa</span><span class="kw">,</span><span class="at"> </span><span class="fu">bits</span><span class="kw">:</span><span class="fu"> </span><span class="dv">384</span><span class="kw">}</span></span></code></pre></div></li>
+<li><p>Wait. Clients with <code>UpdateHostKeys</code> enabled (see
+<code>ssh_config(5)</code>) can learn the new keys when they connect
+during this time. Update <code>known_hosts</code> files you manage and
+SSHFP records yourself.</p></li>
+<li><p>Change <code>retiring</code> to <code>dontlist</code>. If nothing
+breaks, change it to <code>absent</code>. Deleted keys cannot be
+recovered by the role.</p></li>
+</ol>
+<p>Clients that did not learn a new key in time will still report that
+the host key changed, or refuse to connect. The longer the old keys
+stay, the fewer of those there are.</p>
+<h4 id="interaction-with-other-settings">Interaction with other
+settings</h4>
+<ul>
+<li><code>sshd_verify_hostkeys</code> is ignored while the list
+determines the <code>HostKey</code> lines.</li>
+<li>If <code>HostKey</code> is set through <code>sshd_HostKey</code> or
+the <code>sshd_config</code> / <code>sshd</code> dictionary, that
+setting wins and determines the <code>HostKey</code> lines. Missing
+<code>present</code> keys are still generated and <code>absent</code>
+keys still deleted, except those named by <code>HostKey</code>.</li>
+<li><code>HostKey</code> lines in files the role does not manage are not
+checked. Make sure they do not refer to keys you delete.</li>
+<li>Keys are deleted only after the new configuration has been written
+and validated. Certificates (<code>-cert.pub</code>) are not
+deleted.</li>
+</ul>
+<h3 id="adding-a-new-host-key-algorithm">Adding a new host key
+algorithm</h3>
+<p>The name of a type is what <code>ssh-keygen -t</code> expects, which
+is not always the name of the public key algorithm
+(<code>ssh-mldsa44-ed25519</code> is generated with
+<code>-t mldsa44-ed25519</code>). The target host's OpenSSH must support
+it, check with <code>ssh -Q key</code>. There is no check per host: on
+an older OpenSSH, key generation fails, so only list the key for hosts
+that support it.</p>
+<p>To use a new type right away, declare it in the inventory:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sshd_explicit_host_key_types</span><span class="kw">:</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">newalgo-ed25519</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">bits</span><span class="kw">:</span><span class="fu"> </span><span class="at">none</span><span class="kw">}</span><span class="at">   </span><span class="co"># or &quot;required&quot;, or a list such as [3, 5]</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sshd_explicit_host_keys</span><span class="kw">:</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- {</span><span class="fu">path</span><span class="kw">:</span><span class="fu"> </span><span class="at">/etc/ssh/ssh_host_newalgo_ed25519_key</span><span class="kw">,</span><span class="at"> </span><span class="fu">type</span><span class="kw">:</span><span class="fu"> </span><span class="at">newalgo-ed25519</span><span class="kw">}</span></span></code></pre></div>
+<p>Keys named by <code>HostKey</code> instead of
+<code>sshd_explicit_host_keys</code> get their type from the file name,
+so include the type name in it (<code>-</code> or <code>_</code>).</p>
+<p>To restrict a built-in type, for example to allow only 3072 and 4096
+bit RSA keys, override it the same way:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sshd_explicit_host_key_types</span><span class="kw">:</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">rsa</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">bits</span><span class="kw">:</span><span class="fu"> </span><span class="kw">[</span><span class="dv">3072</span><span class="kw">,</span><span class="at"> </span><span class="dv">4096</span><span class="kw">]}</span></span></code></pre></div>
+<p>A name can have lower case letters, digits and hyphens and must not
+start with a hyphen. The only key is <code>bits</code>, which is
+<code>none</code> (the type takes no size), <code>required</code> (any
+positive integer) or a non-empty list of positive integers.</p>
+<p>To add it to the role for good:</p>
+<ol type="1">
+<li>Add one line to <code>__sshd_explicit_key_types_builtin</code> in
+<code>vars/main.yml</code>.</li>
+<li>Name it in the <code>type</code> list above.</li>
+<li>Also add the name to <code>__sshd_hostkey_types</code> in
+<code>vars/main.yml</code>, before any shorter name it starts with, so
+that keys named by <code>HostKey</code> are generated with this
+type.</li>
+<li>Extend <code>tests/tests_hostkeys_explicit_types.yml</code>.</li>
+</ol>
+<p>Also check <code>HostKeyAlgorithms</code>, if you restrict it, and
+your clients. A new type does not help a client that cannot verify it,
+so keep a classical key listed during the transition. This mechanism
+assumes that <code>ssh-keygen -t</code>, an optional <code>-b</code> and
+one private key file with a <code>.pub</code> file are enough.</p>
 <h3
 id="sshd_hostkey_owner-sshd_hostkey_group-sshd_hostkey_mode">sshd_hostkey_owner,
 sshd_hostkey_group, sshd_hostkey_mode</h3>
@@ -701,13 +885,13 @@ Trusted User CA Keys file. Defaults are respectively <em>root</em>,
 <em>root</em> and <em>0640</em>.</p>
 <h3 id="sshd_principals">sshd_principals</h3>
 <p>A dict containing principals for users in the os (optional). e.g.</p>
-<div class="sourceCode" id="cb15"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sshd_principals</span><span class="kw">:</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">admin</span><span class="kw">:</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> frontend-admin</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> backend-admin</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">somelinuxuser</span><span class="kw">:</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> some-principal-defined-in-certificate</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sshd_principals</span><span class="kw">:</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">admin</span><span class="kw">:</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">- </span><span class="at">frontend-admin</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">- </span><span class="at">backend-admin</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">somelinuxuser</span><span class="kw">:</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">- </span><span class="at">some-principal-defined-in-certificate</span></span></code></pre></div>
 <h3
 id="sshd_authorizedprincipals_directory_owner-shsd_authorizedprincipals_directory_group-sshd_authorizedprincipals_directory_mode">sshd_authorizedprincipals_directory_owner,
 shsd_authorizedprincipals_directory_group,
@@ -728,10 +912,10 @@ to the above variables, respective configuration options
 <code>TrustedUserCAKeys</code> (mandatory) and
 <code>AuthorizedPrincipalsFile</code> (optional) need to be present the
 <code>sshd</code> dictionary when invoking the role. For example:</p>
-<div class="sourceCode" id="cb16"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sshd_config</span><span class="kw">:</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">TrustedUserCAKeys</span><span class="kw">:</span><span class="at"> /etc/ssh/path-to-trusted-user-ca-keys/trusted-user-ca-keys.pub</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">AuthorizedPrincipalsFile</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;/etc/ssh/path-to-auth-principals/auth_principals/%u&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sshd_config</span><span class="kw">:</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">TrustedUserCAKeys</span><span class="kw">:</span><span class="at"> /etc/ssh/path-to-trusted-user-ca-keys/trusted-user-ca-keys.pub</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">AuthorizedPrincipalsFile</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;/etc/ssh/path-to-auth-principals/auth_principals/%u&quot;</span></span></code></pre></div>
 <p>To learn more about SSH Certificates, here is a <a
 href="https://en.wikibooks.org/wiki/OpenSSH/Cookbook/Certificate-based_Authentication">nice
 tutorial to pure SSH certificates, from wikibooks</a>.</p>
@@ -747,26 +931,26 @@ the <code>mount</code> role to emulate FIPS mode.</p>
 <p><strong>DANGER!</strong> This example is to show the range of
 configuration this role provides. Running it will likely break your SSH
 access to the server!</p>
-<div class="sourceCode" id="cb17"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="pp">---</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">hosts</span><span class="kw">:</span><span class="at"> all</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">vars</span><span class="kw">:</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">sshd_skip_defaults</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">sshd_config</span><span class="kw">:</span></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">Compression</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">ListenAddress</span><span class="kw">:</span></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">-</span><span class="at"> </span><span class="st">&quot;0.0.0.0&quot;</span></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">-</span><span class="at"> </span><span class="st">&quot;::&quot;</span></span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">GSSAPIAuthentication</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">Match</span><span class="kw">:</span></span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">-</span><span class="at"> </span><span class="fu">Condition</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Group user&quot;</span></span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">GSSAPIAuthentication</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">sshd_UsePrivilegeSeparation</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span>
-<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">sshd_match</span><span class="kw">:</span></span>
-<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">-</span><span class="at"> </span><span class="fu">Condition</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Group xusers&quot;</span></span>
-<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">X11Forwarding</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">roles</span><span class="kw">:</span></span>
-<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fu">role</span><span class="kw">:</span><span class="at"> willshersystems.sshd</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="pp">---</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="kw">- </span><span class="fu">hosts</span><span class="kw">:</span><span class="at"> all</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">vars</span><span class="kw">:</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">sshd_skip_defaults</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">sshd_config</span><span class="kw">:</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">Compression</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">ListenAddress</span><span class="kw">:</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">- </span><span class="st">&quot;0.0.0.0&quot;</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">- </span><span class="st">&quot;::&quot;</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">GSSAPIAuthentication</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">Match</span><span class="kw">:</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">- </span><span class="fu">Condition</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Group user&quot;</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">GSSAPIAuthentication</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">sshd_UsePrivilegeSeparation</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">sshd_match</span><span class="kw">:</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">- </span><span class="fu">Condition</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Group xusers&quot;</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">X11Forwarding</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">roles</span><span class="kw">:</span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">- </span><span class="fu">role</span><span class="kw">:</span><span class="at"> willshersystems.sshd</span></span></code></pre></div>
 <p>Results in:</p>
 <pre class="text"><code># Ansible managed: ...
 Compression yes
@@ -778,46 +962,46 @@ Match Group xusers
   X11Forwarding yes</code></pre>
 <p>Since Ansible 2.4, the role can be invoked using
 <code>include_role</code> keyword, for example:</p>
-<div class="sourceCode" id="cb19"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="pp">---</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">hosts</span><span class="kw">:</span><span class="at"> all</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">become</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">tasks</span><span class="kw">:</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Configure sshd&quot;</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">include_role</span><span class="kw">:</span></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">name</span><span class="kw">:</span><span class="at"> willshersystems.sshd</span></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">vars</span><span class="kw">:</span></span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">sshd_skip_defaults</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">sshd_config</span><span class="kw">:</span></span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">Compression</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">ListenAddress</span><span class="kw">:</span></span>
-<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="kw">-</span><span class="at"> </span><span class="st">&quot;0.0.0.0&quot;</span></span>
-<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="kw">-</span><span class="at"> </span><span class="st">&quot;::&quot;</span></span>
-<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">GSSAPIAuthentication</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span>
-<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">Match</span><span class="kw">:</span></span>
-<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="kw">-</span><span class="at"> </span><span class="fu">Condition</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Group user&quot;</span></span>
-<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="at">            </span><span class="fu">GSSAPIAuthentication</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">sshd_UsePrivilegeSeparation</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span>
-<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">sshd_match</span><span class="kw">:</span></span>
-<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="kw">-</span><span class="at"> </span><span class="fu">Condition</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Group xusers&quot;</span></span>
-<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a><span class="at">            </span><span class="fu">X11Forwarding</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="pp">---</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="kw">- </span><span class="fu">hosts</span><span class="kw">:</span><span class="at"> all</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">become</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">tasks</span><span class="kw">:</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="fu">name</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Configure sshd&quot;</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">include_role</span><span class="kw">:</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">name</span><span class="kw">:</span><span class="at"> willshersystems.sshd</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">vars</span><span class="kw">:</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">sshd_skip_defaults</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">sshd_config</span><span class="kw">:</span></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">Compression</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">ListenAddress</span><span class="kw">:</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="kw">- </span><span class="st">&quot;0.0.0.0&quot;</span></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="kw">- </span><span class="st">&quot;::&quot;</span></span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">GSSAPIAuthentication</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">Match</span><span class="kw">:</span></span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="kw">- </span><span class="fu">Condition</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Group user&quot;</span></span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a><span class="at">            </span><span class="fu">GSSAPIAuthentication</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">sshd_UsePrivilegeSeparation</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">sshd_match</span><span class="kw">:</span></span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="kw">- </span><span class="fu">Condition</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Group xusers&quot;</span></span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a><span class="at">            </span><span class="fu">X11Forwarding</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span></code></pre></div>
 <p>You can just add a configuration snippet with the
 <code>sshd_config_namespace</code> option:</p>
-<div class="sourceCode" id="cb20"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="pp">---</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">hosts</span><span class="kw">:</span><span class="at"> all</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">tasks</span><span class="kw">:</span></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Configure sshd to accept some useful environment variables</span></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">include_role</span><span class="kw">:</span></span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">name</span><span class="kw">:</span><span class="at"> willshersystems.sshd</span></span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">vars</span><span class="kw">:</span></span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">sshd_config_namespace</span><span class="kw">:</span><span class="at"> accept-env</span></span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">sshd_config</span><span class="kw">:</span></span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="co">        # there are some handy environment variables to accept</span></span>
-<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">AcceptEnv</span><span class="kw">:</span></span>
-<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="at">          LANG</span></span>
-<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="at">          LS_COLORS</span></span>
-<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="at">          EDITOR</span></span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="pp">---</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="kw">- </span><span class="fu">hosts</span><span class="kw">:</span><span class="at"> all</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">tasks</span><span class="kw">:</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">- </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Configure sshd to accept some useful environment variables</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">include_role</span><span class="kw">:</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">name</span><span class="kw">:</span><span class="at"> willshersystems.sshd</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">vars</span><span class="kw">:</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">sshd_config_namespace</span><span class="kw">:</span><span class="at"> accept-env</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">sshd_config</span><span class="kw">:</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="co"># there are some handy environment variables to accept</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">AcceptEnv</span><span class="kw">:</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a><span class="at">          LANG</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="at">          LS_COLORS</span></span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a><span class="at">          EDITOR</span></span></code></pre></div>
 <p>The following snippet will be added to the default configuration file
 (if not yet present):</p>
 <pre class="text"><code># BEGIN sshd system role managed block: namespace accept-env
